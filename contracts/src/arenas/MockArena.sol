@@ -21,6 +21,8 @@ contract MockArena is IArena {
     uint256 public constant MAX_FIRST_BUY_BPS = 4_000;
 
     IERC20 public immutable usdc;
+    /// @notice Only the LaunchRouter may launch, since it is the one that funds `usdcAmount`.
+    address public immutable router;
     string private _name;
 
     address[] public launched;
@@ -28,8 +30,11 @@ contract MockArena is IArena {
 
     event Launched(address indexed coin, address indexed pairedStock, address indexed creator, uint256 usdc, uint256 coins);
 
-    constructor(IERC20 usdc_, string memory name_) {
+    error OnlyRouter();
+
+    constructor(IERC20 usdc_, address router_, string memory name_) {
         usdc = usdc_;
+        router = router_;
         _name = name_;
     }
 
@@ -52,6 +57,7 @@ contract MockArena is IArena {
         external
         returns (address coin, uint256 coinsBought)
     {
+        if (msg.sender != router) revert OnlyRouter();
         MemeCoin c = new MemeCoin(p.name, p.symbol, p.uri, p.pairedStock, p.creator, SUPPLY, address(this));
         coin = address(c);
         launched.push(coin);
