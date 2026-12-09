@@ -13,3 +13,4 @@ contracts/broadcast/*/31337/
 .vercel
 coverage/
 contracts/lib/
+.bellringer-state.json
