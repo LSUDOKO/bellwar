@@ -36,7 +36,7 @@ contract LaunchRouter is AccessControl {
 
     function addArena(IArena adapter) external onlyRole(DEFAULT_ADMIN_ROLE) returns (uint256 arenaId) {
         arenaId = arenas.length;
-        arenas.push(ArenaInfo(adapter, true));
+        arenas.push(ArenaInfo({adapter: adapter, active: true}));
         emit ArenaAdded(arenaId, address(adapter), adapter.arenaName());
     }
 
