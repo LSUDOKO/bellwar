@@ -25,13 +25,20 @@
 - **Later:** Base mainnet (8453), with real USDC, Coinbase tokenized stocks, and partner Arena adapters.
 
 ## Milestones
-- **M1 Core contracts**: WarRoom, LaunchRouter, MockArena, SeasonPoints, tests, deploy script.
-- **M2 App**: wallet + Builder Codes, war list, war room, backing, claim/refund, stats, leaderboard.
-- **M3 Bellringer agent**: Tokenized Stocks API client, bell detection, meme drafting, open/settle wars.
-- **M4 Arenas (mainnet)**: Clanker, o1, Sento, BaseStonk, Stonks Exchange adapters, once launch-from-contract paths are confirmed.
-- **M5 Growth**: x402 Bellwar Signals, share cards, X/Farcaster posting, community-submitted memes.
+- [x] **M1 Core contracts**: WarRoom, LaunchRouter, MockArena, SeasonPoints, tests, deploy script.
+- [x] **M2 App**: wallet + Builder Codes, war list, war room, backing, claim/refund, stats, leaderboard.
+- [x] **M3 Bellringer agent** (price-move bells; corporate actions next): Tokenized Stocks API client, bell detection, meme drafting, open/settle wars.
+- [ ] **M4 Arenas (mainnet)**: Clanker, o1, Sento, BaseStonk, Stonks Exchange adapters, once launch-from-contract paths are confirmed.
+- [ ] **M5 Growth** (share-to-X and meme cards done): x402 Bellwar Signals, share cards, X/Farcaster posting, community-submitted memes.
 
 ## Compliance
 - Not available to US persons (Base FAQ: projects that enable trading for US users are ineligible).
 - Stock-token transfers are checked with `isAuthorized(policyId, account)` on mainnet.
 - Memes are culture, not investment advice.
+
+## Status (2026-12-09)
+- Contracts: 18 tests pass, including a 256-run fuzz test that no USDC stays in the WarRoom.
+- Local end to end on anvil: agent opened a war, two users backed and one submitted a meme, settle launched the
+  winner, both claims paid out, WarRoom balance back to 0, agent tx carries the Builder Code suffix.
+- App: production build, lint and typecheck pass; pages render live onchain data; US traffic gets the restricted page.
+- Next: deploy to Base Sepolia, then mainnet Arena adapters.
