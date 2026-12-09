@@ -1,11 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-export function useNow(intervalMs = 1000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(t);
-  }, [intervalMs]);
-  return now;
+const TICK = 1000;
+const subscribe = (cb: () => void) => {
+  const t = setInterval(cb, TICK);
+  return () => clearInterval(t);
+};
+// Rounded to the tick so the snapshot is stable between ticks.
+const snapshot = () => Math.floor(Date.now() / TICK) * TICK;
+
+/** Current time in ms, ticking every second. 0 on the server so prerendering stays deterministic. */
+export function useNow() {
+  return useSyncExternalStore(subscribe, snapshot, () => 0);
 }

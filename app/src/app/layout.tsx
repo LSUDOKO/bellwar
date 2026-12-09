@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { cookieToInitialState } from "wagmi";
-import { config } from "@/lib/wagmi";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -22,12 +19,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const initialState = cookieToInitialState(config, (await headers()).get("cookie"));
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
       <body className="min-h-screen antialiased">
-        <Providers initialState={initialState}>
+        <Providers>
           <Header />
           <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
           <Footer />

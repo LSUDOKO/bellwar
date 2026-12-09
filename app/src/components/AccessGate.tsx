@@ -1,15 +1,17 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 const KEY = "bellwar:access-attested:v1";
 
 /** One-time eligibility attestation. US persons are blocked by geo in proxy.ts and here by self-attestation. */
 export function AccessGate() {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!localStorage.getItem(KEY)) setOpen(true);
-  }, []);
-  if (!open) return null;
+  const attested = useSyncExternalStore(
+    () => () => {},
+    () => !!localStorage.getItem(KEY),
+    () => true,
+  );
+  const [dismissed, setDismissed] = useState(false);
+  if (attested || dismissed) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center">
       <div className="card w-full max-w-md p-6" role="dialog" aria-modal aria-labelledby="gate-title">
@@ -24,7 +26,7 @@ export function AccessGate() {
             className="btn-primary flex-1"
             onClick={() => {
               localStorage.setItem(KEY, String(Date.now()));
-              setOpen(false);
+              setDismissed(true);
             }}
           >
             I agree

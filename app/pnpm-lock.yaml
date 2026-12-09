@@ -10,10 +10,19 @@ importers:
     dependencies:
       '@base-org/account':
         specifier: ^2.6.0
-        version: 2.6.0(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+        version: 2.6.0(@types/react@19.3.3)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
       '@tanstack/react-query':
         specifier: ^5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@x402/core':
+        specifier: ^2.33.0
+        version: 2.33.0
+      '@x402/evm':
+        specifier: ^2.33.0
+        version: 2.33.0(typescript@5.9.3)
+      '@x402/svm':
+        specifier: ^2.33.0
+        version: 2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3)
       next:
         specifier: 16.5.1
         version: 16.5.1(@babel/core@7.29.17)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -31,7 +40,7 @@ importers:
         version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
       wagmi:
         specifier: ^3.7.12
-        version: 3.7.12(@base-org/account@2.6.0(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@tanstack/query-core@5.108.7)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
+        version: 3.7.12(@base-org/account@2.6.0(@types/react@19.3.3)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@tanstack/query-core@5.108.7)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
     devDependencies:
       '@tailwindcss/turbopack':
         specifier: 4.3.3
@@ -631,6 +640,16 @@ packages:
   '@scure/bip39@2.4.0':
     resolution: {integrity: sha512-82dxFbZUYboyOf0AXiydsQrFQ5Q4h9mX+O2UkE91ROYmsc0BKMGZLwDmy96Jpa2+vrtoxomjUhy1RPIgH/r2nA==}
 
+  '@solana-program/compute-budget@0.18.1':
+    resolution: {integrity: sha512-ZVWknu3XvF6NI3zAuT6TXV19lQ7iDPzToM9gwI6KnUlnzHHP3u7IAIzDM7hLueQ6T7vLGjIUjYFCVg4mLHRZcg==}
+    peerDependencies:
+      '@solana/kit': ^8.0.0
+
+  '@solana-program/record@0.4.1':
+    resolution: {integrity: sha512-3iurtMAc3POMKVSZBqpNZQeoxAYVIxi0VZNOjkdaZqxr5glCxkWWruT8JekDwNFM0FnXxvtdu7tFFn3j6Kpegg==}
+    peerDependencies:
+      '@solana/kit': ^8.0.0
+
   '@solana-program/system@0.14.1':
     resolution: {integrity: sha512-K6ZiIrAKoJAfcwfUdsoFvfSAxeRJaRrV7BPFTJvUVRS4m3zszN+nLcdaNMMe2F1/zTriZqC+xh+Kgw6ziGUqpQ==}
     peerDependencies:
@@ -641,8 +660,23 @@ packages:
     peerDependencies:
       '@solana/kit': ^8.5.0
 
+  '@solana-program/token-2022@0.16.1':
+    resolution: {integrity: sha512-VEQHBcFFGErW+gDGQAjuLRjAbg2x7uJqoWV9EgwG82exPpqHP2VGcV0sb7DXc8uXP+IvkmZeVH81gtuKyMxpZw==}
+    peerDependencies:
+      '@solana/kit': ^8.0.0
+      '@solana/sysvars': ^8.0.0
+      '@solana/zk-sdk': ^0.5.1
+    peerDependenciesMeta:
+      '@solana/zk-sdk':
+        optional: true
+
   '@solana-program/token@0.16.1':
     resolution: {integrity: sha512-X9dsvbh+VDq4SuCfvxn95P1DCvtBYHJOBiVmgBJMfW8l/lp8uSwEhy9IurpcdltnGi5kNIkCm4sk4YOXKAMiCw==}
+    peerDependencies:
+      '@solana/kit': ^8.0.0
+
+  '@solana-program/zk-elgamal-proof@0.4.0':
+    resolution: {integrity: sha512-bf2Q3f25xcCNaLm/MR4lwoAguJzEW2eeLdrJb6rUjMcA63qcgyJOWl6To7Bn4e+0OyWBa+J7YP2BUhi//VPz3g==}
     peerDependencies:
       '@solana/kit': ^8.0.0
 
@@ -1390,6 +1424,17 @@ packages:
         optional: true
       typescript:
         optional: true
+
+  '@x402/core@2.33.0':
+    resolution: {integrity: sha512-F25PMAxQjcxvqg9ZqpQlyevOhvY2nRRkXBaRIP02wnG2fmVKjEMjChW3t22QBom8HmLolUJf3JfKNW+BmjPqHA==}
+
+  '@x402/evm@2.33.0':
+    resolution: {integrity: sha512-za5gmNht9+ku4rbH1ikWzsPVSyzptJuUFULsDd3rpIpYFl+tD1nmEgRV5jxJYbTxd32aSPXm6yeV+Kzp6h9AiA==}
+
+  '@x402/svm@2.33.0':
+    resolution: {integrity: sha512-wsU+W5Uk7NTIfupPigSrtwHgyEJ2aF0g46RiTko1oo8vPwLtsxO7WUCJ/2MMBwxfw5CyhEtovU6g6CLLYYthWw==}
+    peerDependencies:
+      '@solana/kit': '>=8.0.0'
 
   abitype@1.2.3:
     resolution: {integrity: sha512-Ofer5QUnuUdTFsBRwARMoWKOH1ND5ehwYhJ3OJ/BQO+StkwQjHw0XyVh4vDttzHB7QOFhPHa/o413PJ82gU/Tg==}
@@ -2941,9 +2986,9 @@ snapshots:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
 
-  '@base-org/account@2.6.0(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
+  '@base-org/account@2.6.0(@types/react@19.3.3)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)':
     dependencies:
-      '@coinbase/cdp-sdk': 1.64.0(typescript@5.9.3)
+      '@coinbase/cdp-sdk': 1.64.0(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(typescript@5.9.3)
       brotli-wasm: 3.0.1
       clsx: 1.2.1
       eventemitter3: 5.0.1
@@ -2982,7 +3027,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@coinbase/cdp-sdk@1.64.0(typescript@5.9.3)':
+  '@coinbase/cdp-sdk@1.64.0(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(typescript@5.9.3)':
     dependencies:
       '@solana-program/system': 0.16.0(@solana/kit@8.6.0(typescript@5.9.3))
       '@solana-program/token': 0.16.1(@solana/kit@8.6.0(typescript@5.9.3))
@@ -2996,6 +3041,10 @@ snapshots:
       uncrypto: 0.1.3
       viem: 2.58.10(typescript@5.9.3)(zod@4.6.7)
       zod: 4.6.7
+    optionalDependencies:
+      '@x402/core': 2.33.0
+      '@x402/evm': 2.33.0(typescript@5.9.3)
+      '@x402/svm': 2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3)
     transitivePeerDependencies:
       - bufferutil
       - debug
@@ -3342,7 +3391,7 @@ snapshots:
   '@scure/bip32@1.7.0':
     dependencies:
       '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
 
   '@scure/bip32@2.4.0':
@@ -3353,12 +3402,21 @@ snapshots:
 
   '@scure/bip39@1.6.0':
     dependencies:
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/base': 1.2.6
 
   '@scure/bip39@2.4.0':
     dependencies:
       '@noble/hashes': 2.4.0
+
+  '@solana-program/compute-budget@0.18.1(@solana/kit@8.6.0(typescript@5.9.3))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@5.9.3)
+
+  '@solana-program/record@0.4.1(@solana/kit@8.6.0(typescript@5.9.3))':
+    dependencies:
+      '@solana-program/system': 0.14.1(@solana/kit@8.6.0(typescript@5.9.3))
+      '@solana/kit': 8.6.0(typescript@5.9.3)
 
   '@solana-program/system@0.14.1(@solana/kit@8.6.0(typescript@5.9.3))':
     dependencies:
@@ -3368,7 +3426,21 @@ snapshots:
     dependencies:
       '@solana/kit': 8.6.0(typescript@5.9.3)
 
+  '@solana-program/token-2022@0.16.1(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))':
+    dependencies:
+      '@noble/curves': 1.9.7
+      '@solana-program/record': 0.4.1(@solana/kit@8.6.0(typescript@5.9.3))
+      '@solana-program/system': 0.14.1(@solana/kit@8.6.0(typescript@5.9.3))
+      '@solana-program/zk-elgamal-proof': 0.4.0(@solana/kit@8.6.0(typescript@5.9.3))
+      '@solana/kit': 8.6.0(typescript@5.9.3)
+      '@solana/sysvars': 8.6.0(typescript@5.9.3)
+
   '@solana-program/token@0.16.1(@solana/kit@8.6.0(typescript@5.9.3))':
+    dependencies:
+      '@solana-program/system': 0.14.1(@solana/kit@8.6.0(typescript@5.9.3))
+      '@solana/kit': 8.6.0(typescript@5.9.3)
+
+  '@solana-program/zk-elgamal-proof@0.4.0(@solana/kit@8.6.0(typescript@5.9.3))':
     dependencies:
       '@solana-program/system': 0.14.1(@solana/kit@8.6.0(typescript@5.9.3))
       '@solana/kit': 8.6.0(typescript@5.9.3)
@@ -4123,12 +4195,12 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
 
-  '@wagmi/connectors@8.2.5(@base-org/account@2.6.0(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@wagmi/core@3.6.10(@tanstack/query-core@5.108.7)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(typescript@5.9.3)(zod@4.6.7)))(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))':
+  '@wagmi/connectors@8.2.5(@base-org/account@2.6.0(@types/react@19.3.3)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@wagmi/core@3.6.10(@tanstack/query-core@5.108.7)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(typescript@5.9.3)(zod@4.6.7)))(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))':
     dependencies:
       '@wagmi/core': 3.6.10(@tanstack/query-core@5.108.7)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
       viem: 2.58.10(typescript@5.9.3)(zod@4.6.7)
     optionalDependencies:
-      '@base-org/account': 2.6.0(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
+      '@base-org/account': 2.6.0(@types/react@19.3.3)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7)
       typescript: 5.9.3
 
   '@wagmi/core@3.6.10(@tanstack/query-core@5.108.7)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))':
@@ -4145,6 +4217,36 @@ snapshots:
       - immer
       - react
       - use-sync-external-store
+
+  '@x402/core@2.33.0':
+    dependencies:
+      zod: 4.6.7
+
+  '@x402/evm@2.33.0(typescript@5.9.3)':
+    dependencies:
+      '@x402/core': 2.33.0
+      viem: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - bufferutil
+      - mppx
+      - typescript
+      - utf-8-validate
+
+  '@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3)':
+    dependencies:
+      '@noble/hashes': 1.8.2
+      '@solana-program/compute-budget': 0.18.1(@solana/kit@8.6.0(typescript@5.9.3))
+      '@solana-program/token': 0.16.1(@solana/kit@8.6.0(typescript@5.9.3))
+      '@solana-program/token-2022': 0.16.1(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))
+      '@solana/kit': 8.6.0(typescript@5.9.3)
+      '@solana/program-client-core': 8.6.0(typescript@5.9.3)
+      '@x402/core': 2.33.0
+    transitivePeerDependencies:
+      - '@solana/sysvars'
+      - '@solana/zk-sdk'
+      - fastestsmallesttextencoderdecoder
+      - typescript
 
   abitype@1.2.3(typescript@5.9.3)(zod@4.6.7):
     optionalDependencies:
@@ -5310,7 +5412,7 @@ snapshots:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
       '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 1.8.2
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@5.9.3)(zod@4.6.7)
@@ -5774,10 +5876,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  wagmi@3.7.12(@base-org/account@2.6.0(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@tanstack/query-core@5.108.7)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7)):
+  wagmi@3.7.12(@base-org/account@2.6.0(@types/react@19.3.3)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@tanstack/query-core@5.108.7)(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7)):
     dependencies:
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
-      '@wagmi/connectors': 8.2.5(@base-org/account@2.6.0(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@wagmi/core@3.6.10(@tanstack/query-core@5.108.7)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(typescript@5.9.3)(zod@4.6.7)))(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
+      '@wagmi/connectors': 8.2.5(@base-org/account@2.6.0(@types/react@19.3.3)(@x402/core@2.33.0)(@x402/evm@2.33.0(typescript@5.9.3))(@x402/svm@2.33.0(@solana/kit@8.6.0(typescript@5.9.3))(@solana/sysvars@8.6.0(typescript@5.9.3))(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(zod@4.6.7))(@wagmi/core@3.6.10(@tanstack/query-core@5.108.7)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(typescript@5.9.3)(zod@4.6.7)))(typescript@5.9.3)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
       '@wagmi/core': 3.6.10(@tanstack/query-core@5.108.7)(@types/react@19.3.3)(react@19.3.1)(typescript@5.9.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)

@@ -1,4 +1,4 @@
-import { createConfig, http, cookieStorage, createStorage } from "wagmi";
+import { createConfig, http } from "wagmi";
 import { baseAccount, injected } from "wagmi/connectors";
 import { chain, rpcUrl } from "./env";
 import { DATA_SUFFIX } from "./attribution";
@@ -13,7 +13,6 @@ export const config = createConfig({
   // Builder Code attribution on every transaction sent through wagmi.
   dataSuffix: DATA_SUFFIX,
   ssr: true,
-  storage: createStorage({ storage: cookieStorage }),
 });
 
 declare module "wagmi" {
