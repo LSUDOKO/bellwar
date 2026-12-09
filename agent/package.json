@@ -1,0 +1,27 @@
+{
+  "name": "bellringer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bellwar's AI agent: watches tokenized stocks on Base, drafts memes with Claude, opens and settles wars.",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "watch": "tsx src/index.ts watch",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "ox": "^1.9.3",
+    "viem": "^2.58.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
