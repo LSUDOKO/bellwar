@@ -48,7 +48,8 @@ export async function openWar(stock: Address, bell: string, memes: Meme[], creat
 export async function settleDue(): Promise<bigint[]> {
   const r = room();
   const count = await publicClient.readContract({ ...r, functionName: "warCount" });
-  const now = BigInt(Math.floor(Date.now() / 1000));
+  // Chain time, not wall time: settle() checks block.timestamp.
+  const now = (await publicClient.getBlock()).timestamp;
   const settled: bigint[] = [];
   // ponytail: scans the latest 50 wars each run; an indexer replaces this past a few hundred wars.
   for (let id = count > 50n ? count - 50n : 0n; id < count; id++) {
