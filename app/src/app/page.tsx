@@ -16,7 +16,7 @@ export default function Home() {
   const sec = Math.floor(now / 1000);
   const filtered = wars.filter(({ war }) => {
     const closed = Number(war.closesAt) <= sec;
-    if (tab === "Live") return !closed;
+    if (tab === "Live") return !closed && !war.settled;
     if (tab === "Settling") return closed && !war.settled;
     return war.settled;
   });
