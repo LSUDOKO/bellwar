@@ -1,0 +1,333 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { formatUnits, parseUnits } from "viem";
+import { useAccount, useReadContract, useReadContracts } from "wagmi";
+import { mockUsdcAbi, warRoomAbi } from "@/lib/abi";
+import { addresses, explorer } from "@/lib/env";
+import { compact, memeCaption, memeImage, short, timeLeft, usd } from "@/lib/format";
+import { stockSymbol, useWar, type Meme } from "@/lib/wars";
+import { useBellwarTx, type Call } from "@/hooks/useBellwarTx";
+import { useNow } from "@/hooks/useNow";
+import { BellIcon } from "@/components/BellIcon";
+import { WarStatus } from "@/components/WarCard";
+
+const room = { address: addresses.warRoom, abi: warRoomAbi } as const;
+
+export function WarRoomView({ id }: { id: bigint }) {
+  const { war, memes, isLoading, error, refetch } = useWar(id);
+  const { address } = useAccount();
+  const now = useNow();
+  const [pick, setPick] = useState(0);
+
+  const mine = useReadContracts({
+    contracts: address
+      ? [
+          { ...room, functionName: "getBacking", args: [id, address] },
+          { ...room, functionName: "claimable", args: [id, address] },
+          { ...room, functionName: "claimed", args: [id, address] },
+          { address: addresses.usdc, abi: mockUsdcAbi, functionName: "balanceOf", args: [address] },
+          { address: addresses.usdc, abi: mockUsdcAbi, functionName: "allowance", args: [address, addresses.warRoom] },
+        ]
+      : [],
+    query: { enabled: !!address, refetchInterval: 6_000 },
+  });
+  const myBacking = (mine.data?.[0]?.result as readonly bigint[] | undefined) ?? [];
+  const [claimCoins, claimRefund] = (mine.data?.[1]?.result as readonly [bigint, bigint] | undefined) ?? [0n, 0n];
+  const claimed = mine.data?.[2]?.result as boolean | undefined;
+  const balance = mine.data?.[3]?.result as bigint | undefined;
+  const allowance = (mine.data?.[4]?.result as bigint | undefined) ?? 0n;
+
+  const refresh = () => {
+    refetch();
+    mine.refetch();
+  };
+
+  if (isLoading) return <div className="card h-96 animate-pulse" />;
+  if (error || !war) return <p className="text-mute">War #{id.toString()} was not found.</p>;
+
+  const sym = stockSymbol(war.stock);
+  const t = timeLeft(war.closesAt, now);
+  const open = !t.done && !war.settled;
+  const total = war.totalBacked;
+
+  return (
+    <div className="space-y-8">
+      <Link href="/" className="text-sm text-mute hover:text-white">← All wars</Link>
+
+      <section className="card grid-bg p-6 md:p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="chip font-mono"><BellIcon className="h-3.5 w-3.5 text-bell" ringing={open} /> {sym}</span>
+          <WarStatus war={war} now={now} />
+          <span className="chip text-mute">War #{id.toString()}</span>
+        </div>
+        <h1 className="mt-4 font-display text-3xl font-bold leading-tight md:text-4xl">{war.bell}</h1>
+        <div className="mt-6 grid grid-cols-3 gap-4 text-sm">
+          <Stat k={open ? "Closes in" : "Closed"} v={open ? t.label : new Date(Number(war.closesAt) * 1000).toLocaleString()} />
+          <Stat k="Total backed" v={usd(total)} />
+          <Stat k="Backers" v={war.backers.toString()} />
+        </div>
+      </section>
+
+      {war.settled && <Result war={war} memes={memes} />}
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <section className="grid gap-4 sm:grid-cols-2">
+          {memes.map((m, i) => (
+            <MemeTile
+              key={i}
+              m={m}
+              sym={sym}
+              share={total > 0n ? Number((m.backed * 10_000n) / total) / 100 : 0}
+              mine={myBacking[i] ?? 0n}
+              selected={open && pick === i}
+              winner={war.settled && war.launched && war.winner === i}
+              onClick={() => open && setPick(i)}
+            />
+          ))}
+        </section>
+
+        <aside className="space-y-4">
+          {open && (
+            <BackPanel
+              id={id}
+              meme={memes[pick]}
+              memeIdx={pick}
+              balance={balance}
+              allowance={allowance}
+              onDone={refresh}
+            />
+          )}
+          {open && memes.length < 4 && <SubmitPanel id={id} allowance={allowance} onDone={refresh} />}
+          {!open && !war.settled && <SettlePanel id={id} onDone={refresh} />}
+          {war.settled && address && (
+            <ClaimPanel id={id} coins={claimCoins} refund={claimRefund} claimed={!!claimed} coin={war.coin} onDone={refresh} />
+          )}
+          <SharePanel id={id} bell={war.bell} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ k, v }: { k: string; v: string }) {
+  return (
+    <div>
+      <div className="text-xs uppercase tracking-wider text-mute">{k}</div>
+      <div className="mt-1 font-mono text-lg font-semibold">{v}</div>
+    </div>
+  );
+}
+
+function MemeTile(p: { m: Meme; sym: string; share: number; mine: bigint; selected: boolean; winner: boolean; onClick: () => void }) {
+  const caption = memeCaption(p.m);
+  return (
+    <button
+      onClick={p.onClick}
+      className={`card overflow-hidden text-left transition ${p.selected ? "border-base ring-2 ring-base/40" : ""} ${p.winner ? "border-bell ring-2 ring-bell/40" : ""}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={memeImage(p.m, p.sym)} alt={p.m.name} className="aspect-square w-full object-cover" />
+      <div className="space-y-3 p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="font-display font-semibold">{p.m.name}</div>
+            <div className="font-mono text-xs text-mute">${p.m.symbol} · by {short(p.m.creator)}</div>
+          </div>
+          {p.winner && <span className="chip text-bell">Winner</span>}
+        </div>
+        {caption && <p className="text-sm text-mute">{caption}</p>}
+        <div className="h-2 overflow-hidden rounded-full bg-panel-2">
+          <div className="h-full rounded-full bg-gradient-to-r from-base to-base-2" style={{ width: `${p.share}%` }} />
+        </div>
+        <div className="flex justify-between font-mono text-xs">
+          <span className="text-mute">{p.share.toFixed(1)}% · {p.m.backers.toString()} backers</span>
+          <span>{usd(p.m.backed)}</span>
+        </div>
+        {p.mine > 0n && <div className="text-xs text-bull">You backed {usd(p.mine)}</div>}
+      </div>
+    </button>
+  );
+}
+
+function approveIfNeeded(allowance: bigint, amount: bigint): Call[] {
+  return allowance >= amount
+    ? []
+    : [{ to: addresses.usdc, abi: mockUsdcAbi, functionName: "approve", args: [addresses.warRoom, amount] }];
+}
+
+function BackPanel(p: { id: bigint; meme?: Meme; memeIdx: number; balance?: bigint; allowance: bigint; onDone: () => void }) {
+  const [amount, setAmount] = useState("10");
+  const tx = useBellwarTx({ onSuccess: p.onDone });
+  const { isConnected } = useAccount();
+  let units = 0n;
+  try {
+    units = parseUnits(amount || "0", 6);
+  } catch {}
+  const tooLow = units < 1_000_000n;
+  const tooHigh = p.balance !== undefined && units > p.balance;
+
+  return (
+    <div className="card p-5">
+      <h3 className="font-display text-lg font-semibold">Back {p.meme ? <span className="text-base-2">${p.meme.symbol}</span> : "a meme"}</h3>
+      <p className="mt-1 text-xs text-mute">Pick a meme on the left. If it loses, your USDC comes back in full.</p>
+      <div className="mt-4 flex items-center rounded-xl border border-line bg-panel-2 px-3">
+        <span className="text-mute">$</span>
+        <input
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
+          className="w-full bg-transparent px-2 py-3 font-mono text-lg outline-none"
+          aria-label="USDC amount"
+        />
+        <span className="text-xs text-mute">USDC</span>
+      </div>
+      <div className="mt-2 flex gap-2">
+        {["5", "10", "25", "100"].map((v) => (
+          <button key={v} className="chip hover:border-mute" onClick={() => setAmount(v)}>${v}</button>
+        ))}
+        {p.balance !== undefined && (
+          <button className="chip hover:border-mute" onClick={() => setAmount(formatUnits(p.balance!, 6))}>Max</button>
+        )}
+      </div>
+      <button
+        className="btn-primary mt-4 w-full"
+        disabled={!isConnected || tx.isPending || tooLow || tooHigh}
+        onClick={() =>
+          tx.send([
+            ...approveIfNeeded(p.allowance, units),
+            { to: addresses.warRoom, abi: warRoomAbi, functionName: "back", args: [p.id, BigInt(p.memeIdx), units] },
+          ])
+        }
+      >
+        {!isConnected ? "Connect to back" : tx.isPending ? "Confirming…" : tooHigh ? "Not enough USDC" : tooLow ? "Minimum $1" : `Back with ${usd(units)}`}
+      </button>
+      {tx.error && <p className="mt-2 text-xs text-bear">{tx.error}</p>}
+    </div>
+  );
+}
+
+function SubmitPanel(p: { id: bigint; allowance: bigint; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: "", symbol: "", uri: "" });
+  const { data: stake } = useReadContract({ ...room, functionName: "submitStake" });
+  const tx = useBellwarTx({
+    onSuccess: () => {
+      setOpen(false);
+      setF({ name: "", symbol: "", uri: "" });
+      p.onDone();
+    },
+  });
+  const valid = f.name.length > 0 && f.name.length <= 32 && /^[A-Z0-9]{1,10}$/.test(f.symbol) && f.uri.length <= 256;
+  const s = (stake as bigint | undefined) ?? 5_000_000n;
+
+  if (!open)
+    return (
+      <button className="btn-ghost w-full" onClick={() => setOpen(true)}>
+        + Enter your own meme ({usd(s, 0)} stake)
+      </button>
+    );
+  return (
+    <div className="card space-y-3 p-5">
+      <h3 className="font-display text-lg font-semibold">Enter your meme</h3>
+      <input className="w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 text-sm outline-none" placeholder="Name (max 32)" maxLength={32}
+        value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      <input className="w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 font-mono text-sm uppercase outline-none" placeholder="TICKER" maxLength={10}
+        value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") })} />
+      <textarea className="w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 text-sm outline-none" rows={3} maxLength={256}
+        placeholder="Caption, or an https:// / ipfs:// image link" value={f.uri} onChange={(e) => setF({ ...f, uri: e.target.value })} />
+      <p className="text-xs text-mute">Your {usd(s, 0)} stake backs your meme. You get it back if it loses. Creators of winners get 1% of supply.</p>
+      <div className="flex gap-2">
+        <button
+          className="btn-bell flex-1"
+          disabled={!valid || tx.isPending}
+          onClick={() =>
+            tx.send([
+              ...approveIfNeeded(p.allowance, s),
+              { to: addresses.warRoom, abi: warRoomAbi, functionName: "submitMeme", args: [p.id, f.name, f.symbol, f.uri] },
+            ])
+          }
+        >
+          {tx.isPending ? "Submitting…" : "Submit meme"}
+        </button>
+        <button className="btn-ghost" onClick={() => setOpen(false)}>Cancel</button>
+      </div>
+      {tx.error && <p className="text-xs text-bear">{tx.error}</p>}
+    </div>
+  );
+}
+
+function SettlePanel({ id, onDone }: { id: bigint; onDone: () => void }) {
+  const tx = useBellwarTx({ onSuccess: onDone });
+  const { isConnected } = useAccount();
+  return (
+    <div className="card p-5">
+      <h3 className="font-display text-lg font-semibold">The bell has stopped</h3>
+      <p className="mt-1 text-sm text-mute">Anyone can settle. The most-backed meme launches and you earn keeper points.</p>
+      <button className="btn-bell mt-4 w-full" disabled={!isConnected || tx.isPending}
+        onClick={() => tx.send([{ to: addresses.warRoom, abi: warRoomAbi, functionName: "settle", args: [id] }])}>
+        {tx.isPending ? "Settling…" : "Settle & launch winner"}
+      </button>
+      {tx.error && <p className="mt-2 text-xs text-bear">{tx.error}</p>}
+    </div>
+  );
+}
+
+function ClaimPanel(p: { id: bigint; coins: bigint; refund: bigint; claimed: boolean; coin: string; onDone: () => void }) {
+  const tx = useBellwarTx({ onSuccess: p.onDone });
+  const nothing = p.coins === 0n && p.refund === 0n;
+  return (
+    <div className="card p-5">
+      <h3 className="font-display text-lg font-semibold">Your result</h3>
+      {p.claimed ? (
+        <p className="mt-2 text-sm text-bull">Claimed. GG.</p>
+      ) : nothing ? (
+        <p className="mt-2 text-sm text-mute">You didn&apos;t back this war.</p>
+      ) : (
+        <>
+          <div className="mt-3 space-y-1 font-mono text-sm">
+            {p.coins > 0n && <div className="flex justify-between"><span className="text-mute">Coins</span><span className="text-bell">{compact(p.coins, 18)}</span></div>}
+            {p.refund > 0n && <div className="flex justify-between"><span className="text-mute">Refund</span><span>{usd(p.refund)}</span></div>}
+          </div>
+          <button className="btn-primary mt-4 w-full" disabled={tx.isPending}
+            onClick={() => tx.send([{ to: addresses.warRoom, abi: warRoomAbi, functionName: "claim", args: [p.id] }])}>
+            {tx.isPending ? "Claiming…" : "Claim"}
+          </button>
+          {tx.error && <p className="mt-2 text-xs text-bear">{tx.error}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Result({ war, memes }: { war: { launched: boolean; winner: number; coin: string; coinsBought: bigint }; memes: readonly Meme[] }) {
+  const w = memes[war.winner];
+  if (!war.launched)
+    return <div className="card p-5 text-sm text-mute">This war closed without a launch. Every backer can claim a full refund.</div>;
+  return (
+    <div className="card flex flex-wrap items-center justify-between gap-4 border-bell/50 p-5">
+      <div>
+        <div className="text-xs uppercase tracking-wider text-bell">Winner launched</div>
+        <div className="mt-1 font-display text-2xl font-bold">{w?.name} <span className="font-mono text-base text-mute">${w?.symbol}</span></div>
+      </div>
+      <a className="btn-ghost font-mono text-xs" href={`${explorer}/token/${war.coin}`} target="_blank" rel="noreferrer">
+        {short(war.coin)} ↗
+      </a>
+    </div>
+  );
+}
+
+function SharePanel({ id, bell }: { id: bigint; bell: string }) {
+  const url = typeof window !== "undefined" ? `${window.location.origin}/war/${id}` : "";
+  const text = `🔔 ${bell}\n\nThe memes are at war on @base. Pick a side:`;
+  return (
+    <a
+      className="btn-ghost w-full"
+      target="_blank"
+      rel="noreferrer"
+      href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
+    >
+      Share this war on X
+    </a>
+  );
+}
