@@ -13,10 +13,10 @@ export function AccessGate() {
   const [dismissed, setDismissed] = useState(false);
   if (attested || dismissed) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center">
-      <div className="card w-full max-w-md p-6" role="dialog" aria-modal aria-labelledby="gate-title">
-        <h2 id="gate-title" className="font-display text-xl font-bold">Before you enter the war room</h2>
-        <ul className="mt-4 space-y-2 text-sm text-mute">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#3a1858]/75 p-4 sm:items-center">
+      <div className="card w-full max-w-md p-7" role="dialog" aria-modal aria-labelledby="gate-title">
+        <h2 id="gate-title" className="heading text-3xl">Before You Enter</h2>
+        <ul className="mt-4 space-y-2.5 leading-relaxed">
           <li>• I am not a US person and not located in the United States or a sanctioned region.</li>
           <li>• I understand Bellwar memecoins are not stocks and give no rights to any company.</li>
           <li>• I understand backing a meme is a game, and I may only get my USDC back.</li>

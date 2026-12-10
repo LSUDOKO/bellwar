@@ -35,11 +35,11 @@ export function ConnectButton() {
           {isPending ? "Connecting…" : "Connect"}
         </button>
         {open && (
-          <div className="card absolute right-0 z-50 mt-2 w-60 p-2">
+          <div className="card card-plain absolute right-0 z-50 mt-2 w-60 p-2">
             {connectors.map((c) => (
               <button
                 key={c.uid}
-                className="w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-panel-2"
+                className="w-full rounded-lg px-3 py-2.5 text-left hover:bg-lav-2"
                 onClick={() => {
                   connect({ connector: c, chainId: chain.id });
                   setOpen(false);
@@ -73,15 +73,15 @@ export function ConnectButton() {
           {faucet.isPending ? "Minting…" : "+ Test USDC"}
         </button>
       )}
-      <button className="btn-ghost font-mono" onClick={() => setOpen((o) => !o)}>
+      <button className="btn-ghost" onClick={() => setOpen((o) => !o)}>
         <span className="text-bull">{usd(bal as bigint | undefined)}</span>
         <span className="text-mute">·</span>
         {short(address)}
       </button>
       {open && (
-        <div className="card absolute right-0 top-12 z-50 w-56 p-2">
-          <a href="/me" className="block rounded-lg px-3 py-2 text-sm hover:bg-panel-2">My wars &amp; claims</a>
-          <button className="w-full rounded-lg px-3 py-2 text-left text-sm text-bear hover:bg-panel-2" onClick={() => disconnect()}>
+        <div className="card card-plain absolute right-0 top-12 z-50 w-56 p-2">
+          <a href="/me" className="block rounded-lg px-3 py-2 hover:bg-lav-2">My wars &amp; claims</a>
+          <button className="w-full rounded-lg px-3 py-2 text-left text-bear hover:bg-lav-2" onClick={() => disconnect()}>
             Disconnect
           </button>
         </div>

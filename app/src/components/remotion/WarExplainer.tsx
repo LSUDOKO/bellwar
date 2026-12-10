@@ -3,15 +3,15 @@ import { AbsoluteFill, Img, interpolate, Sequence, spring, useCurrentFrame, useV
 // A 12-second loop of one whole war: the bell rings, the AI drafts memes, the crowd backs one, the winner launches.
 export const EXPLAINER = { fps: 30, durationInFrames: 360, width: 1280, height: 720 } as const;
 
-const INK = "#14062b";
+const INK = "#000000";
 const MEMES = [
-  { name: "GPU GOBLIN", color: "#8cf23d", share: 0.46 },
+  { name: "GPU GOBLIN", color: "#6ce736", share: 0.46 },
   { name: "JENSEN JACKET", color: "#ffc83a", share: 0.27 },
   { name: "CUDA CRY", color: "#ff7ab6", share: 0.17 },
   { name: "WAFER WIFE", color: "#7ad3ff", share: 0.1 },
 ];
 
-const display: React.CSSProperties = { fontFamily: "var(--font-bowlby), sans-serif", color: INK, lineHeight: 0.95 };
+const display: React.CSSProperties = { fontFamily: "var(--font-coiny), sans-serif", color: INK, lineHeight: 0.95 };
 
 function Caption({ step, text }: { step: number; text: string }) {
   const frame = useCurrentFrame();
@@ -24,7 +24,7 @@ function Caption({ step, text }: { step: number; text: string }) {
         transform: `translateX(${interpolate(s, [0, 1], [-80, 0])}px)`, opacity: s,
       }}
     >
-      <div style={{ ...display, width: 72, height: 72, borderRadius: 18, border: `5px solid ${INK}`, background: "#8cf23d", display: "grid", placeItems: "center", fontSize: 40 }}>
+      <div style={{ ...display, width: 72, height: 72, borderRadius: 18, border: `5px solid ${INK}`, background: "#6ce736", display: "grid", placeItems: "center", fontSize: 40 }}>
         {step}
       </div>
       <div style={{ ...display, fontSize: 54 }}>{text}</div>
@@ -42,7 +42,7 @@ function BellRings() {
       <Caption step={1} text="A stock makes a big move" />
       <svg width={560} height={260} style={{ position: "absolute", left: 90, top: 260 }} viewBox="-20 0 520 260">
         <path d={path} fill="none" stroke={INK} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={600} strokeDashoffset={drawn} />
-        <path d={path} fill="none" stroke="#8cf23d" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={600} strokeDashoffset={drawn} />
+        <path d={path} fill="none" stroke="#6ce736" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={600} strokeDashoffset={drawn} />
       </svg>
       <div style={{ ...display, position: "absolute", left: 120, top: 540, fontSize: 64, opacity: interpolate(frame, [40, 55], [0, 1], { extrapolateRight: "clamp" }) }}>
         NVDAc +6%
@@ -124,7 +124,7 @@ function WinnerLaunches() {
 
 export function WarExplainer() {
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(circle at 70% 20%, #efe4ff, #b98af5 70%)" }}>
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, #dcb0ff 0%, #c9a6e8 50%, #b959e9 100%)" }}>
       <Sequence durationInFrames={90}><BellRings /></Sequence>
       <Sequence from={90} durationInFrames={90}><MemesDrafted /></Sequence>
       <Sequence from={180} durationInFrames={90}><CrowdBacks /></Sequence>

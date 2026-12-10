@@ -44,21 +44,21 @@ export default function Me() {
         <div className="card flex items-center gap-3 px-5 py-4">
           <TierBadge points={Number(points)} big />
         </div>
-        <Card k="Streak" v={`${streak} 🔥`} />
+        <Card k="Streak" v={`${streak} days`} />
         <Card k="Best streak" v={String(best)} />
       </div>
-      <div className="card overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="border-b border-line text-left text-xs uppercase tracking-wider text-mute">
+      <div className="card card-plain overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-ink text-left text-white">
             <tr><th className="px-4 py-3">War</th><th className="px-4 py-3">Backed</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">To claim</th></tr>
           </thead>
           <tbody>
             {mine.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-10 text-center text-mute">You haven&apos;t backed a meme yet. <Link className="text-base-2" href="/">Find a war</Link></td></tr>
+              <tr><td colSpan={4} className="px-4 py-10 text-center text-mute">You haven&apos;t backed a meme yet. <Link className="underline" href="/">Find a war</Link></td></tr>
             )}
             {mine.map((w) => (
-              <tr key={w.id.toString()} className="border-b border-line/60">
-                <td className="px-4 py-3"><Link className="hover:text-base-2" href={`/war/${w.id}`}><span className="font-mono text-mute">{stockSymbol(w.war.stock)}</span> {w.war.bell}</Link></td>
+              <tr key={w.id.toString()} className="border-b-2 border-ink/80">
+                <td className="px-4 py-3"><Link className="hover:underline" href={`/war/${w.id}`}><span className="font-mono text-mute">{stockSymbol(w.war.stock)}</span> {w.war.bell}</Link></td>
                 <td className="px-4 py-3 font-mono">{usd(w.total)}</td>
                 <td className="px-4 py-3">{w.war.settled ? (w.war.launched ? "Launched" : "Refunded") : "Open"}</td>
                 <td className="px-4 py-3 text-right font-mono">
@@ -78,8 +78,8 @@ export default function Me() {
 function Card({ k, v }: { k: string; v: string }) {
   return (
     <div className="card px-5 py-4">
-      <div className="text-xs uppercase tracking-wider text-mute">{k}</div>
-      <div className="mt-1 font-mono text-2xl font-semibold">{v}</div>
+      <div className="text-mute">{k}</div>
+      <div className="mt-1 font-display text-4xl leading-none sm:text-5xl">{v}</div>
     </div>
   );
 }

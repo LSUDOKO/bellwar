@@ -9,7 +9,6 @@ import { compact, memeCaption, memeImage, short, timeLeft, usd } from "@/lib/for
 import { stockSymbol, useWar, type Meme } from "@/lib/wars";
 import { useBellwarTx, type Call } from "@/hooks/useBellwarTx";
 import { useNow } from "@/hooks/useNow";
-import { BellIcon } from "@/components/BellIcon";
 import { WarStatus } from "@/components/WarCard";
 import { mascot } from "@/lib/stickers";
 
@@ -56,11 +55,11 @@ export function WarRoomView({ id }: { id: bigint }) {
     <div className="space-y-8">
       <Link href="/" className="text-sm text-mute hover:text-grape">← All wars</Link>
 
-      <section className="card grid-bg relative overflow-hidden p-6 md:p-8">
+      <section className="card card-plain relative overflow-hidden p-6 md:p-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={mascot(sym)} alt="" className="sticker bob pointer-events-none absolute -bottom-4 right-4 hidden w-40 md:block" />
         <div className="flex flex-wrap items-center gap-3">
-          <span className="chip font-mono"><BellIcon className="h-3.5 w-3.5 text-bell" ringing={open} /> {sym}</span>
+          <span className="chip bg-ink font-display text-white">{sym}</span>
           <WarStatus war={war} now={now} />
           <span className="chip text-mute">War #{id.toString()}</span>
         </div>
@@ -116,8 +115,8 @@ export function WarRoomView({ id }: { id: bigint }) {
 function Stat({ k, v }: { k: string; v: string }) {
   return (
     <div>
-      <div className="text-xs uppercase tracking-wider text-mute">{k}</div>
-      <div className="mt-1 font-mono text-lg font-semibold">{v}</div>
+      <div className="text-mute">{k}</div>
+      <div className="mt-1 font-display text-2xl">{v}</div>
     </div>
   );
 }
@@ -127,21 +126,21 @@ function MemeTile(p: { m: Meme; sym: string; share: number; mine: bigint; select
   return (
     <button
       onClick={p.onClick}
-      className={`card overflow-hidden text-left transition ${p.selected ? "border-base ring-2 ring-base/40" : ""} ${p.winner ? "border-bell ring-2 ring-bell/40" : ""}`}
+      className={`card card-plain overflow-hidden text-left transition-transform hover:-translate-y-1 ${p.selected ? "ring-4 ring-lime" : ""} ${p.winner ? "ring-4 ring-gold" : ""}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={memeImage(p.m, p.sym)} alt={p.m.name} className="aspect-square w-full object-cover" />
       <div className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="font-display font-semibold">{p.m.name}</div>
+            <div className="text-xl">{p.m.name}</div>
             <div className="font-mono text-xs text-mute">${p.m.symbol} · by {short(p.m.creator)}</div>
           </div>
           {p.winner && <span className="chip text-bell">Winner</span>}
         </div>
         {caption && <p className="text-sm text-mute">{caption}</p>}
-        <div className="h-2 overflow-hidden rounded-full bg-panel-2">
-          <div className="h-full rounded-full bg-gradient-to-r from-base to-base-2" style={{ width: `${p.share}%` }} />
+        <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white">
+          <div className="h-full bg-lime" style={{ width: `${p.share}%` }} />
         </div>
         <div className="flex justify-between font-mono text-xs">
           <span className="text-mute">{p.share.toFixed(1)}% · {p.m.backers.toString()} backers</span>
@@ -172,9 +171,9 @@ function BackPanel(p: { id: bigint; meme?: Meme; memeIdx: number; balance?: bigi
 
   return (
     <div className="card p-5">
-      <h3 className="font-display text-lg font-semibold">Back {p.meme ? <span className="text-base-2">${p.meme.symbol}</span> : "a meme"}</h3>
+      <h3 className="text-2xl">Back {p.meme ? <span className="underline">${p.meme.symbol}</span> : "a meme"}</h3>
       <p className="mt-1 text-xs text-mute">Pick a meme on the left. If it loses, your USDC comes back in full.</p>
-      <div className="mt-4 flex items-center rounded-xl border border-line bg-panel-2 px-3">
+      <div className="mt-4 flex items-center rounded-xl border-2 border-ink bg-white px-3">
         <span className="text-mute">$</span>
         <input
           inputMode="decimal"
@@ -232,12 +231,12 @@ function SubmitPanel(p: { id: bigint; allowance: bigint; onDone: () => void }) {
     );
   return (
     <div className="card space-y-3 p-5">
-      <h3 className="font-display text-lg font-semibold">Enter your meme</h3>
-      <input className="w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 text-sm outline-none" placeholder="Name (max 32)" maxLength={32}
+      <h3 className="text-2xl">Enter your meme</h3>
+      <input className="w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm outline-none" placeholder="Name (max 32)" maxLength={32}
         value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-      <input className="w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 font-mono text-sm uppercase outline-none" placeholder="TICKER" maxLength={10}
+      <input className="w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 font-mono text-sm uppercase outline-none" placeholder="TICKER" maxLength={10}
         value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") })} />
-      <textarea className="w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 text-sm outline-none" rows={3} maxLength={256}
+      <textarea className="w-full rounded-xl border-2 border-ink bg-white px-3 py-2.5 text-sm outline-none" rows={3} maxLength={256}
         placeholder="Caption, or an https:// / ipfs:// image link" value={f.uri} onChange={(e) => setF({ ...f, uri: e.target.value })} />
       <p className="text-xs text-mute">Your {usd(s, 0)} stake backs your meme. You get it back if it loses. Creators of winners get 1% of supply.</p>
       <div className="flex gap-2">
@@ -265,7 +264,7 @@ function SettlePanel({ id, onDone }: { id: bigint; onDone: () => void }) {
   const { isConnected } = useAccount();
   return (
     <div className="card p-5">
-      <h3 className="font-display text-lg font-semibold">The bell has stopped</h3>
+      <h3 className="text-2xl">The bell has stopped</h3>
       <p className="mt-1 text-sm text-mute">Anyone can settle. The most-backed meme launches and you earn keeper points.</p>
       <button className="btn-bell mt-4 w-full" disabled={!isConnected || tx.isPending}
         onClick={() => tx.send([{ to: addresses.warRoom, abi: warRoomAbi, functionName: "settle", args: [id] }])}>
@@ -281,7 +280,7 @@ function ClaimPanel(p: { id: bigint; coins: bigint; refund: bigint; claimed: boo
   const nothing = p.coins === 0n && p.refund === 0n;
   return (
     <div className="card p-5">
-      <h3 className="font-display text-lg font-semibold">Your result</h3>
+      <h3 className="text-2xl">Your result</h3>
       {p.claimed ? (
         <p className="mt-2 text-sm text-bull">Claimed. GG.</p>
       ) : nothing ? (
@@ -306,12 +305,12 @@ function ClaimPanel(p: { id: bigint; coins: bigint; refund: bigint; claimed: boo
 function Result({ war, memes }: { war: { launched: boolean; winner: number; coin: string; coinsBought: bigint }; memes: readonly Meme[] }) {
   const w = memes[war.winner];
   if (!war.launched)
-    return <div className="card p-5 text-sm text-mute">This war closed without a launch. Every backer can claim a full refund.</div>;
+    return <div className="card p-5 text-lg">This war closed without a launch. Every backer can claim a full refund.</div>;
   return (
-    <div className="card flex flex-wrap items-center justify-between gap-4 border-bell/50 p-5">
+    <div className="card card-plain flex flex-wrap items-center justify-between gap-4 bg-lime p-5">
       <div>
-        <div className="text-xs uppercase tracking-wider text-bell">Winner launched</div>
-        <div className="mt-1 font-display text-2xl font-bold">{w?.name} <span className="font-mono text-base text-mute">${w?.symbol}</span></div>
+        <div className="text-lg">Winner Launched</div>
+        <div className="mt-1 font-display text-3xl">{w?.name} <span className="text-lg">${w?.symbol}</span></div>
       </div>
       <a className="btn-ghost font-mono text-xs" href={`${explorer}/token/${war.coin}`} target="_blank" rel="noreferrer">
         {short(war.coin)} ↗
@@ -322,7 +321,7 @@ function Result({ war, memes }: { war: { launched: boolean; winner: number; coin
 
 function SharePanel({ id, bell }: { id: bigint; bell: string }) {
   const url = typeof window !== "undefined" ? `${window.location.origin}/war/${id}` : "";
-  const text = `🔔 ${bell}\n\nThe memes are at war on @base. Pick a side:`;
+  const text = `Market bell: ${bell}\n\nThe memes are at war on @base. Pick a side:`;
   return (
     <a
       className="btn-ghost w-full"

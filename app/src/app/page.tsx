@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Hero } from "@/components/landing/Hero";
-import { About, Badges, Closing, HowToPlay, Warnomics } from "@/components/landing/Sections";
+import { About, Badges, Closing, HowToPlay, Title, Warnomics } from "@/components/landing/Sections";
 import { StatsStrip } from "@/components/StatsStrip";
 import { WarCard } from "@/components/WarCard";
 import { useNow } from "@/hooks/useNow";
@@ -23,23 +23,23 @@ export default function Home() {
   });
 
   return (
-    <div className="space-y-24">
+    <div className="space-y-28">
       <Hero />
       <About />
 
       <section id="wars" className="scroll-mt-28 space-y-6">
-        <h2 className="heading text-center text-5xl md:text-7xl">War room</h2>
+        <Title text="WAR ROOM" sticker="/stickers/bull-nvda.webp" className="text-center" />
       <StatsStrip />
 
       <div>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-lg font-extrabold">Pick a war, then pick a meme.</p>
-          <div className="flex gap-1 rounded-xl border-[3px] border-ink bg-lilac-pale p-1">
+          <p className="text-xl">Pick A War, Then Pick A Meme.</p>
+          <div className="flex gap-2">
             {tabs.map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-extrabold ${tab === t ? "bg-lime ring-2 ring-ink" : "hover:bg-panel-2"}`}
+                className={tab === t ? "btn-lime" : "btn-ghost"}
               >
                 {t}
               </button>
@@ -55,7 +55,7 @@ export default function Home() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <Empty text={tab === "Live" ? "No bell is ringing right now. The Bellringer watches the market 24/7." : "Nothing here yet."} />
+          <Empty text={tab === "Live" ? "No Bell Is Ringing Right Now. The Bellringer Watches The Market 24/7." : "Nothing Here Yet."} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((w) => (
@@ -78,8 +78,8 @@ function Empty({ text }: { text: string }) {
   return (
     <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/stickers/arena-bell.webp" alt="" className="sticker ring-bell h-20 w-auto" />
-      <p className="max-w-md text-lg font-extrabold">{text}</p>
+      <img src="/stickers/bellringer.webp" alt="" className="sticker bob h-28 w-auto" />
+      <p className="max-w-md text-xl">{text}</p>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export default function Stats() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-3xl font-bold">Onchain stats</h1>
+        <h1 className="heading text-[clamp(2.4rem,7vw,4.5rem)]">Onchain stats</h1>
         <p className="mt-2 text-mute">Every number here is read live from the contracts on {chain.name}. Nothing is offchain.</p>
       </div>
       <StatsStrip />
@@ -30,12 +30,12 @@ export default function Stats() {
         <Card k="Launch arenas" v={arenas?.toString()} />
       </div>
       <div className="card p-5">
-        <h2 className="font-display text-lg font-semibold">Contracts</h2>
+        <h2 className="text-2xl">Contracts</h2>
         <ul className="mt-3 space-y-2 font-mono text-sm">
           {contracts.map(([k, a]) => (
             <li key={k} className="flex justify-between">
               <span className="text-mute">{k}</span>
-              <a className="hover:text-base-2" href={`${explorer}/address/${a}`} target="_blank" rel="noreferrer">{short(a)} ↗</a>
+              <a className="hover:underline" href={`${explorer}/address/${a}`} target="_blank" rel="noreferrer">{short(a)} ↗</a>
             </li>
           ))}
           <li className="flex justify-between">
@@ -51,8 +51,8 @@ export default function Stats() {
 function Card({ k, v }: { k: string; v?: string }) {
   return (
     <div className="card px-5 py-4">
-      <div className="text-xs uppercase tracking-wider text-mute">{k}</div>
-      <div className="mt-1 font-mono text-2xl font-semibold">{v ?? "—"}</div>
+      <div className="text-mute">{k}</div>
+      <div className="mt-1 font-display text-4xl leading-none sm:text-5xl">{v ?? "—"}</div>
     </div>
   );
 }

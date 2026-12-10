@@ -18,17 +18,17 @@ export function useStats() {
 export function StatsStrip() {
   const s = useStats();
   const items = [
-    ["Wars", s.wars?.toString()],
-    ["USDC backed", usd(s.backed, 0)],
-    ["Coins launched", s.launched?.toString()],
+    ["Wars Fought", s.wars?.toString()],
+    ["USDC Backed", usd(s.backed, 0)],
+    ["Coins Launched", s.launched?.toString()],
     ["Backers", s.backers?.toString()],
   ];
   return (
-    <div className="grid grid-cols-2 gap-[3px] overflow-hidden rounded-2xl border-[3px] border-ink bg-ink shadow-[5px_5px_0_var(--color-ink)] md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-5 px-1 md:grid-cols-4">
       {items.map(([k, v]) => (
-        <div key={k} className="bg-panel px-5 py-4">
-          <div className="text-xs uppercase tracking-wider text-mute">{k}</div>
-          <div className="heading mt-1 text-3xl">{v ?? "—"}</div>
+        <div key={k} className="card card-plain px-5 py-5 text-center">
+          <div className="font-display text-4xl leading-none sm:text-5xl">{v ?? "—"}</div>
+          <div className="mt-2 text-lg text-mute">{k}</div>
         </div>
       ))}
     </div>

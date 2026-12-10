@@ -24,15 +24,15 @@ export default function Leaderboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-bold">Season 1 leaderboard</h1>
+        <h1 className="heading text-[clamp(2.4rem,7vw,4.5rem)]">Season 1 leaderboard</h1>
         <p className="mt-2 text-mute">
           Soulbound points onchain. Back memes (+10, +1 per USDC), win (+50), create a winner (+100), settle (+5),
           and keep a daily streak for up to +50 a day.
         </p>
       </div>
-      <div className="card overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="border-b border-line text-left text-xs uppercase tracking-wider text-mute">
+      <div className="card card-plain overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-ink text-left text-white">
             <tr>
               <th className="px-4 py-3">#</th>
               <th className="px-4 py-3">Player</th>
@@ -49,12 +49,12 @@ export default function Leaderboard() {
               <tr><td colSpan={5} className="px-4 py-10 text-center text-mute">No players yet. Back a meme to get on the board.</td></tr>
             )}
             {rows.map((r, i) => (
-              <tr key={r.u} className={`border-b border-line/60 ${r.u.toLowerCase() === address?.toLowerCase() ? "bg-base/10" : ""}`}>
+              <tr key={r.u} className={`border-b-2 border-ink/80 ${r.u.toLowerCase() === address?.toLowerCase() ? "bg-lime/60" : ""}`}>
                 <td className="px-4 py-3 font-mono text-mute">{i + 1}</td>
                 <td className="px-4 py-3 font-mono">{short(r.u)}</td>
                 <td className="px-4 py-3"><TierBadge points={r.p} /></td>
-                <td className="px-4 py-3 text-right font-mono">{r.s}🔥</td>
-                <td className="px-4 py-3 text-right font-mono font-semibold">{r.p.toLocaleString()}</td>
+                <td className="px-4 py-3 text-right font-mono">{r.s}d</td>
+                <td className="px-4 py-3 text-right font-display text-xl">{r.p.toLocaleString()}</td>
               </tr>
             ))}
           </tbody>

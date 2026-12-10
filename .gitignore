@@ -15,3 +15,6 @@ coverage/
 contracts/lib/
 .bellringer-state.json
 contracts/broadcast/**/dry-run/
+
+# anidoodle working project (source kept in design/anidoodle)
+/art/

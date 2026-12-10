@@ -1,28 +1,38 @@
 @import "tailwindcss";
 
-/* Bellwar meme theme: lilac page, grape hero frames, ink outlines with hard shadows, lime calls to action. */
+/*
+ * Bellwar meme theme. Colours are sampled from the reference meme site:
+ * purple page, a darker purple band, a deep hero frame, lavender cards, pure black ink, lime calls to action.
+ */
 @theme {
-  --color-lilac: #b98af5;
-  --color-lilac-pale: #efe4ff;
-  --color-grape: #5b1bb5;
-  --color-grape-deep: #2c0a63;
-  --color-lime: #8cf23d;
+  --color-page: #b959e9;
+  --color-band: #a54ed0;
+  --color-hero: #8137b9;
+  --color-hero-deep: #5a1f93;
+  --color-lav: #e2c6f8;
+  --color-lav-2: #d3b1ef;
+  --color-plum: #3a1858;
+  --color-lime: #6ce736;
   --color-gold: #ffc83a;
 
-  /* Tokens the app pages already use, remapped to the light theme. */
-  --color-ink: #14062b;
-  --color-panel: #efe4ff;
-  --color-panel-2: #dcc8ff;
-  --color-line: #14062b;
-  --color-mute: #5a3f86;
-  --color-base: #5b1bb5;
-  --color-base-2: #5b1bb5;
-  --color-bell: #9a5800;
-  --color-bull: #17802a;
+  /* Names the app pages already use, mapped onto the theme. */
+  --color-ink: #000000;
+  --color-panel: #e2c6f8;
+  --color-panel-2: #d3b1ef;
+  --color-line: #000000;
+  --color-mute: #4b2a6b;
+  --color-lilac: #b959e9;
+  --color-lilac-pale: #e2c6f8;
+  --color-grape: #5a1f93;
+  --color-grape-deep: #2c0a63;
+  --color-base: #5a1f93;
+  --color-base-2: #5a1f93;
+  --color-bell: #8a5200;
+  --color-bull: #137a26;
   --color-bear: #c8183f;
 
-  --font-display: var(--font-bowlby), ui-sans-serif, system-ui;
-  --font-sans: var(--font-sniglet), ui-rounded, system-ui;
+  --font-display: var(--font-coiny), ui-rounded, system-ui;
+  --font-sans: var(--font-shortstack), ui-rounded, system-ui;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
 }
 
@@ -32,17 +42,19 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  background-color: var(--color-lilac);
-  background-image:
-    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.14) 0 2px, transparent 3px),
-    radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.1) 0 2px, transparent 3px);
-  background-size: 140px 140px, 190px 190px;
+  background-color: var(--color-page);
+  background-image: url("/art/doodles.svg");
+  background-size: 420px 420px;
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 17px;
   font-synthesis: none;
+  /* Short Stack is drawn thin; a hairline stroke gives it the reference's weight without faking bold. */
+  -webkit-text-stroke: 0.35px currentColor;
   overflow-x: clip;
 }
 
@@ -56,55 +68,209 @@ body {
   outline-offset: 2px;
 }
 
-@utility card {
-  @apply rounded-2xl border-[3px] border-ink bg-panel shadow-[5px_5px_0_var(--color-ink)];
+@layer components {
+  /* Section headings: flat black rounded caps, no outline, no shadow. */
+  .heading {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 1.02;
+    letter-spacing: 0.01em;
+    -webkit-text-stroke: 1.2px currentColor;
+  }
+
+  /* Lavender card with a thin ink border and two black side tabs. */
+  .card {
+    position: relative;
+    border: 2px solid var(--color-ink);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #e9d3fb 0%, var(--color-lav) 100%);
+  }
+  .card::before,
+  .card::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 42px;
+    max-height: 40%;
+    background: var(--color-ink);
+    pointer-events: none;
+  }
+  .card::before {
+    left: -7px;
+    top: 16px;
+    border-radius: 4px 0 0 4px;
+  }
+  .card::after {
+    right: -7px;
+    bottom: 16px;
+    border-radius: 0 4px 4px 0;
+  }
+  .card-plain::before,
+  .card-plain::after {
+    display: none;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-lime,
+  .btn-bell,
+  .btn-ghost {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 0.45rem 1rem;
+    font-size: 1rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+    white-space: nowrap;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+  :is(.btn, .btn-primary, .btn-lime, .btn-bell, .btn-ghost):hover {
+    transform: translate(-1px, -1px);
+  }
+  :is(.btn, .btn-primary, .btn-lime, .btn-bell, .btn-ghost):active {
+    transform: translate(1px, 1px);
+  }
+  :is(.btn, .btn-primary, .btn-lime, .btn-bell, .btn-ghost):disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+  }
+
+  /* The ticket button: black frame, lime inset with scooped corners. */
+  .btn-primary {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    padding: 0.55rem 1.35rem;
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
+  }
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    background: var(--color-lime);
+    --r: 7px;
+    mask:
+      radial-gradient(circle at 0 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) top left / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 0, #0000 var(--r), #000 calc(var(--r) + 0.5px)) top right / 51% 51% no-repeat,
+      radial-gradient(circle at 0 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) bottom left / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 100%, #0000 var(--r), #000 calc(var(--r) + 0.5px)) bottom right / 51% 51% no-repeat;
+  }
+  .btn-primary:hover::before {
+    background: #8af55c;
+  }
+
+  /* Lime tab with a hard ink shadow: the active nav item. */
+  .btn-lime {
+    background: var(--color-lime);
+    box-shadow: 3px 4px 0 var(--color-ink);
+  }
+  .btn-bell {
+    background: var(--color-gold);
+    box-shadow: 3px 4px 0 var(--color-ink);
+  }
+  /* Quiet white button with a soft purple-grey border. */
+  .btn-ghost {
+    border-color: #8a72a3;
+    border-width: 1.5px;
+    background: #ffffff;
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-ink);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    background: var(--color-lav);
+    padding: 0.1rem 0.65rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* Square lavender icon button for socials. */
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 7px;
+    background: var(--color-lav);
+    color: var(--color-ink);
+    box-shadow: 0 3px 0 rgb(0 0 0 / 0.3);
+    transition: transform 120ms ease;
+  }
+  .icon-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  /* The darker purple band with a bumpy top edge, used to separate sections. */
+  .band {
+    position: relative;
+    background-color: var(--color-band);
+  }
+  .band::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -46px;
+    height: 48px;
+    background: var(--color-band);
+    mask: url("/art/band-edge.svg") repeat-x bottom / 720px 48px;
+    pointer-events: none;
+  }
+
+  .sticker {
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 6px 0 rgb(40 0 70 / 0.18));
+  }
+
+  /* Break out of the centred column to the full window width. */
+  .bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 72rem;
+    padding-inline: 1rem;
+  }
 }
 
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-ink px-4 py-2 text-sm font-extrabold text-ink shadow-[3px_3px_0_var(--color-ink)] transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
-}
-@utility btn-primary {
-  @apply btn bg-lime;
-}
-@utility btn-bell {
-  @apply btn bg-gold;
-}
-@utility btn-ghost {
-  @apply btn bg-lilac-pale;
-}
-@utility chip {
-  @apply inline-flex items-center gap-1 rounded-full border-2 border-ink bg-lilac-pale px-2.5 py-0.5 text-xs font-extrabold;
-}
-
-/* Giant bubble letters: pale gradient fill, ink outline, ink drop. */
-.bubble {
+/* Giant hero letters: purple gradient fill with a white gloss at the top left of each letter. */
+.mega {
   font-family: var(--font-display);
-  background: linear-gradient(180deg, #ffffff 0%, #e6d3ff 45%, #a771f0 100%);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  -webkit-text-stroke: 0;
+}
+.mega > span {
+  display: inline-block;
+  padding: 0.08em 0 0.22em;
+  margin: -0.08em 0 -0.22em;
+  background:
+    radial-gradient(ellipse 18% 6% at 30% 36%, #ffffff 0 50%, transparent 60%),
+    linear-gradient(180deg, #b24fd6 0%, #8a2fae 30%, #5d2393 62%, #3a1874 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 3px var(--color-ink);
-  paint-order: stroke fill;
-  filter: drop-shadow(0 6px 0 var(--color-ink));
-  letter-spacing: -0.02em;
-  line-height: 0.9;
-}
-
-.heading {
-  font-family: var(--font-display);
-  line-height: 0.95;
-  letter-spacing: -0.01em;
-}
-
-.grid-bg {
-  background-image: radial-gradient(rgb(20 6 43 / 0.12) 1.5px, transparent 1.5px);
-  background-size: 22px 22px;
-}
-
-.sticker {
-  filter: drop-shadow(3px 4px 0 rgb(20 6 43 / 0.35));
-  user-select: none;
-  -webkit-user-drag: none;
+  color: transparent;
 }
 
 @keyframes ring {

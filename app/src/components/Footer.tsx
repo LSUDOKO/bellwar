@@ -1,20 +1,38 @@
+import Link from "next/link";
 import { Socials } from "./landing/bits";
+
+const links = [
+  ["WARS", "/#wars"],
+  ["HOW TO PLAY", "/#how"],
+  ["LEADERBOARD", "/leaderboard"],
+  ["STATS", "/stats"],
+] as const;
 
 export function Footer() {
   return (
-    <footer className="mx-auto mt-24 max-w-6xl px-4 pb-10">
-      <div className="relative overflow-hidden rounded-[28px] border-[3px] border-ink bg-lilac-pale p-6 shadow-[7px_7px_0_var(--color-ink)] md:p-10">
-        <p className="heading max-w-xl text-4xl md:text-6xl">Back the bell. Win the war.</p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/stickers/gladiator-aapl.webp" alt="" className="sticker absolute -bottom-2 right-4 hidden w-56 md:block" />
-        <div className="mt-6">
-          <Socials />
+    <footer className="band mt-32 pb-10 pt-12">
+      <div className="mx-auto grid max-w-6xl items-end gap-8 px-4 md:grid-cols-[1fr_auto]">
+        <div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/art/logo.svg" alt="Bellwar" className="h-12 w-auto" />
+          <nav className="mt-6 flex flex-col gap-1">
+            {links.map(([label, href]) => (
+              <Link key={href} href={href} className="heading w-fit text-[clamp(2rem,6vw,3.6rem)] hover:text-lime">
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-6">
+            <Socials />
+          </div>
         </div>
-        <p className="mt-6 max-w-2xl text-sm text-mute">
-          Bellwar is a meme game around tokenized-stock market events on Base. Memecoins are not stocks and carry no
-          rights to the underlying company. Not available to US persons. Nothing here is financial advice.
-        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/stickers/gladiator-aapl.webp" alt="" className="sticker hidden w-64 md:block" />
       </div>
+      <p className="mx-auto mt-10 max-w-6xl px-4 text-sm leading-relaxed text-plum">
+        Bellwar Is A Meme Game Around Tokenized-Stock Market Events On Base. Memecoins Are Not Stocks And Carry No Rights
+        To The Underlying Company. Not Available To US Persons. Nothing Here Is Financial Advice.
+      </p>
     </footer>
   );
 }
