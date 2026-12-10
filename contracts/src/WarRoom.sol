@@ -39,6 +39,10 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
 
     uint256 public minBacking = 1e6; // 1 USDC
     uint256 public submitStake = 5e6; // 5 USDC, counted as backing for the submitted meme
+    /// @notice Gas `settle` must have left before launching (see setLaunchGas).
+    uint256 public constant NOT_READY_GRACE = 1 days;
+    uint256 public constant MAX_LAUNCH_GAS = 15_000_000; // settle must still fit a 16.77M-gas transaction
+    uint256 public launchGas = 7_000_000; // worst Clanker launch measured: 4.6M (200k USDC into ANTc)
 
     struct MemeInput {
         string name;
@@ -84,13 +88,23 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
     uint256 public uniqueBackers;
     mapping(address => bool) public isBacker;
 
-    event WarCreated(uint256 indexed warId, address indexed stock, uint32 arenaId, uint64 closesAt, string bell);
-    event MemeAdded(uint256 indexed warId, uint256 indexed memeIdx, address indexed creator, string name, string symbol, string uri);
+    event WarCreated(
+        uint256 indexed warId, address indexed stock, uint32 arenaId, uint64 closesAt, string bell
+    );
+    event MemeAdded(
+        uint256 indexed warId,
+        uint256 indexed memeIdx,
+        address indexed creator,
+        string name,
+        string symbol,
+        string uri
+    );
     event Backed(uint256 indexed warId, uint256 indexed memeIdx, address indexed user, uint256 amount);
     event WarSettled(uint256 indexed warId, uint256 winner, bool launched, address coin, uint256 coinsBought);
     event LaunchFailed(uint256 indexed warId, bytes reason);
     event Claimed(uint256 indexed warId, address indexed user, uint256 coins, uint256 refund);
     event ParamsUpdated(uint256 minBacking, uint256 submitStake);
+    event LaunchGasUpdated(uint256 launchGas);
 
     error BadDuration();
     error BadMemeCount();
@@ -105,6 +119,8 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
     error NothingToClaim();
     error BelowMinimum();
     error ArenaUnavailable();
+    error LowGas();
+    error BadParam();
 
     constructor(IERC20 usdc_, LaunchRouter router_, ISeasonPoints points_, address admin) {
         usdc = usdc_;
@@ -137,7 +153,9 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
         emit WarCreated(warId, stock, arenaId, w.closesAt, bell);
 
         for (uint256 i; i < candidates.length; i++) {
-            _addMeme(warId, w, candidates[i].name, candidates[i].symbol, candidates[i].uri, candidates[i].creator);
+            _addMeme(
+                warId, w, candidates[i].name, candidates[i].symbol, candidates[i].uri, candidates[i].creator
+            );
         }
     }
 
@@ -184,15 +202,34 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
             Meme storage m = _memes[warId][best];
 
             usdc.forceApprove(address(router), m.backed);
+            // A launch can cost millions of gas. Without this floor a caller could pick a gas limit that starves
+            // the launch but leaves enough for the refund path below, forcing a refund (63/64 rule).
+            if (gasleft() < launchGas) revert LowGas();
             try router.launch(
-                w.arenaId, IArena.LaunchParams(m.name, m.symbol, m.uri, w.stock, m.creator), m.backed, address(this)
-            ) returns (address coin, uint256 coinsBought) {
+                w.arenaId,
+                IArena.LaunchParams(m.name, m.symbol, m.uri, w.stock, m.creator),
+                m.backed,
+                address(this)
+            ) returns (
+                address coin, uint256 coinsBought
+            ) {
                 w.launched = true;
                 w.coin = coin;
                 w.coinsBought = coinsBought;
                 totalLaunched++;
                 points.award(m.creator, 100, R_CREATOR);
             } catch (bytes memory reason) {
+                // Temporarily blocked (no salt yet, price moved): revert so the war can settle later. After
+                // NOT_READY_GRACE it refunds instead, so backers' USDC is never stuck behind a broken arena.
+                // forge-lint: disable-next-line(unsafe-typecast) a short reason is zero-padded, never matches
+                if (
+                    bytes4(reason) == IArena.ArenaNotReady.selector
+                        && block.timestamp < w.closesAt + NOT_READY_GRACE
+                ) {
+                    assembly ("memory-safe") {
+                        revert(add(reason, 32), mload(reason))
+                    }
+                }
                 // Launch failed: nothing was spent, every backer gets a full refund.
                 usdc.forceApprove(address(router), 0);
                 emit LaunchFailed(warId, reason);
@@ -247,21 +284,21 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
         if (warId >= _wars.length) revert UnknownWar();
         uint256 n = _wars[warId].memeCount;
         list = new Meme[](n);
-        for (uint256 i; i < n; i++) list[i] = _memes[warId][i];
+        for (uint256 i; i < n; i++) {
+            list[i] = _memes[warId][i];
+        }
     }
 
     function getBacking(uint256 warId, address user) external view returns (uint256[] memory amounts) {
         if (warId >= _wars.length) revert UnknownWar();
         uint256 n = _wars[warId].memeCount;
         amounts = new uint256[](n);
-        for (uint256 i; i < n; i++) amounts[i] = backing[warId][user][i];
+        for (uint256 i; i < n; i++) {
+            amounts[i] = backing[warId][user][i];
+        }
     }
 
-    function stats()
-        external
-        view
-        returns (uint256 wars, uint256 backed, uint256 launched, uint256 backers)
-    {
+    function stats() external view returns (uint256 wars, uint256 backed, uint256 launched, uint256 backers) {
         return (_wars.length, totalBacked, totalLaunched, uniqueBackers);
     }
 
@@ -272,6 +309,13 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
         minBacking = minBacking_;
         submitStake = submitStake_;
         emit ParamsUpdated(minBacking_, submitStake_);
+    }
+
+    /// @notice Minimum gas left before a launch. Set from the measured cost of the slowest arena plus a margin.
+    function setLaunchGas(uint256 gas_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        if (gas_ > MAX_LAUNCH_GAS) revert BadParam(); // more than a transaction may use blocks settle
+        launchGas = gas_;
+        emit LaunchGasUpdated(gas_);
     }
 
     function pause() external onlyRole(DEFAULT_ADMIN_ROLE) {

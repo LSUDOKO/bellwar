@@ -43,8 +43,14 @@ Every action earns soulbound **season points** with daily streaks and tiers, sho
 
 - **WarRoom**: timed wars with 2 to 4 memes. `back` commits USDC, `submitMeme` adds a community meme with a stake,
   `settle` is permissionless after close, `claim` pays coins to winner backers and refunds everyone else. If the
-  Arena launch fails, everyone is refunded. A fuzz test checks no USDC is ever left stuck.
+  Arena launch fails, everyone is refunded. A launch that can't happen yet (`ArenaNotReady`) keeps the war
+  retryable for a day instead of refunding. An invariant fuzz test checks no USDC is ever left stuck.
 - **LaunchRouter**: registry of Arena adapters. The WarRoom launches the winner through `IArena.launch`.
+- **ClankerArena (mainnet)**: launches the winning meme on Clanker v5 paired with the war's tokenized stock, and
+  spends the winners' USDC on the first buy in the same transaction (USDC to the stock on Aerodrome, then the stock
+  into the new coin). Coins go to WarRoom for the backers. The meme creator earns the coin's trading tax. The agent
+  mines each winner's `0xcccc` address salt before settling. Stocks without a deep pool, and launches too big for
+  the stock pool, are paired with USDC.
 - **SeasonPoints**: soulbound points, daily streak bonus, tiers at 100 / 500 / 2,000 / 10,000 points.
 - **Mocks (testnet only)**: `MockUSDC` with a faucet, `MockStockToken` (8 decimals, `uiMultiplier`,
   `balanceOfUI`, Chainlink-style `latestRoundData`), `MockArena` with a bonding-curve quote.
@@ -110,12 +116,16 @@ bash scripts/add-operator.sh 0xAGENT_ADDRESS         # agent wallet: operator ro
 ```
 
 Then set the `NEXT_PUBLIC_*` variables in the app and the agent variables from the script output.
-For mainnet, set `USDC_ADDRESS` to Base USDC and register real Arena adapters instead of the mock.
+For mainnet, set `USDC_ADDRESS=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (and optionally `TREASURY`): the script
+deploys `ClankerArena` instead of the mock: ANTc, NVDAc, AAPLc and TSLAc are stock-paired through Aerodrome (up to a
+USDC cap per route), COINc and launches over the cap are paired with USDC.
 
 ## Tests
 
 ```bash
-cd contracts && forge test          # WarRoom, SeasonPoints, fuzzed USDC conservation
+cd contracts && forge test          # WarRoom, SeasonPoints, invariant fuzzing of USDC solvency
+BASE_RPC_URL=https://mainnet.base.org forge test --match-path test/fork/ClankerArena.fork.t.sol  # live Clanker
+cd agent && node --import tsx scripts/simulate-clanker.ts ANTc   # stock-paired launch on live Base state
 cd app && pnpm lint && pnpm build
 cd agent && pnpm typecheck && pnpm test
 ```
@@ -123,8 +133,12 @@ cd agent && pnpm typecheck && pnpm test
 ## Roadmap
 
 See [docs/PLAN.md](docs/PLAN.md) and the [issues](https://github.com/LSUDOKO/bellwar/issues). Next up: partner
-Arena adapters for mainnet (Clanker, o1 Exchange, Sento, BaseStonk, Stonks Exchange), an x402 Bellwar Signals
+Arena adapters (o1 Exchange, Sento, BaseStonk, Stonks Exchange; Clanker is done), an x402 Bellwar Signals
 endpoint, and automatic posting to X and Farcaster.
+
+## Security
+
+See [SECURITY.md](SECURITY.md): Trail of Bits workflow, Slither triage, token integration review and the fixes made.
 
 ## Disclaimer
 

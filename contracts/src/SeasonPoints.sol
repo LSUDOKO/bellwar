@@ -23,7 +23,9 @@ contract SeasonPoints is ISeasonPoints, AccessControl {
     address[] public roster;
     uint256 public totalPoints;
 
-    event Awarded(address indexed user, uint256 amount, bytes32 indexed reason, uint256 total, uint256 streak);
+    event Awarded(
+        address indexed user, uint256 amount, bytes32 indexed reason, uint256 total, uint256 streak
+    );
 
     constructor(address admin, uint256 season_) {
         season = season_;

@@ -24,7 +24,9 @@ contract WarRoomTest is BaseTest {
     function test_createWar_onlyOperator() public {
         WarRoom.MemeInput[] memory c = _candidates();
         vm.expectRevert(
-            abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, alice, room.OPERATOR_ROLE())
+            abi.encodeWithSelector(
+                IAccessControl.AccessControlUnauthorizedAccount.selector, alice, room.OPERATOR_ROLE()
+            )
         );
         vm.prank(alice);
         room.createWar(address(nvda), "bell", 1 hours, 0, c);
@@ -239,5 +241,64 @@ contract WarRoomTest is BaseTest {
         assertEq(usdc.balanceOf(address(room)), 0, "no USDC stuck");
         WarRoom.War memory w = room.getWar(id);
         assertLe(IERC20(w.coin).balanceOf(address(room)), 2, "coins fully distributed");
+    }
+
+    function test_settle_waitsWhileArenaNotReady() public {
+        uint256 id = _openWar();
+        _back(alice, id, 0, 10e6);
+        vm.warp(block.timestamp + 1 hours);
+        bytes memory notReady = abi.encodeWithSelector(IArena.ArenaNotReady.selector, "no salt for meme");
+        vm.mockCallRevert(address(arena), abi.encodeWithSelector(IArena.launch.selector), notReady);
+        vm.expectRevert(notReady);
+        room.settle(id);
+        assertFalse(room.getWar(id).settled, "no refund forced");
+        vm.clearMockedCalls();
+        room.settle(id);
+        assertTrue(room.getWar(id).launched);
+    }
+
+    function test_settle_lowGasCannotForceRefund() public {
+        uint256 id = _openWar();
+        _back(alice, id, 0, 10e6);
+        vm.warp(block.timestamp + 1 hours);
+        vm.expectRevert(WarRoom.LowGas.selector);
+        room.settle{gas: 1_000_000}(id);
+        assertFalse(room.getWar(id).settled);
+    }
+
+    function test_setLaunchGas_onlyAdmin() public {
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                IAccessControl.AccessControlUnauthorizedAccount.selector, alice, bytes32(0)
+            )
+        );
+        vm.prank(alice);
+        room.setLaunchGas(1);
+        vm.prank(admin);
+        room.setLaunchGas(6_000_000);
+        assertEq(room.launchGas(), 6_000_000);
+    }
+
+    function test_settle_refundsWhenArenaStaysNotReady() public {
+        uint256 id = _openWar();
+        _back(alice, id, 0, 10e6);
+        vm.mockCallRevert(
+            address(arena),
+            abi.encodeWithSelector(IArena.launch.selector),
+            abi.encodeWithSelector(IArena.ArenaNotReady.selector, "pool unreadable")
+        );
+        vm.warp(block.timestamp + 1 hours + room.NOT_READY_GRACE());
+        room.settle(id);
+        assertTrue(room.getWar(id).settled);
+        assertFalse(room.getWar(id).launched);
+        (, uint256 refund) = room.claimable(id, alice);
+        assertEq(refund, 10e6, "backers are refunded, not stuck");
+    }
+
+    function test_setLaunchGas_capped() public {
+        uint256 cap = room.MAX_LAUNCH_GAS();
+        vm.prank(admin);
+        vm.expectRevert(WarRoom.BadParam.selector);
+        room.setLaunchGas(cap + 1);
     }
 }

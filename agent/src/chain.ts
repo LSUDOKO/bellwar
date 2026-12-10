@@ -1,7 +1,8 @@
 import { Attribution } from "ox/erc8021";
-import { createPublicClient, createWalletClient, http, type Address } from "viem";
+import { createPublicClient, createWalletClient, http, parseAbi, type Address } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { warRoomAbi } from "./abi.ts";
+import { clankerArenaAbi, launchRouterAbi, warRoomAbi } from "./abi.ts";
+import { mineSalt } from "./clanker.ts";
 import { config } from "./config.ts";
 import type { Meme } from "./memes.ts";
 
@@ -59,12 +60,56 @@ export async function settleDue(): Promise<bigint[]> {
       settled.push(id);
       continue;
     }
-    const wl = wallet();
-    const hash = await wl.writeContract({ ...r, functionName: "settle", args: [id], account: wl.account, chain: config.chain });
-    await publicClient.waitForTransactionReceipt({ hash });
-    settled.push(id);
+    try {
+      await ensureClankerSalt(id, w);
+      const wl = wallet();
+      // Explicit limit: gas estimation would find the cheapest success, which is the refund path with a starved launch.
+      const gas = (await publicClient.readContract({ ...r, functionName: "launchGas" })) + 3_000_000n;
+      const hash = await wl.writeContract({ ...r, functionName: "settle", args: [id], account: wl.account, chain: config.chain, gas });
+      await publicClient.waitForTransactionReceipt({ hash });
+      settled.push(id);
+    } catch (e) {
+      // One stuck war (price guard, RPC hiccup) must not block the others; it is retried next run.
+      console.error(`[settle] war ${id} not settled:`, e instanceof Error ? e.message.split("\n")[0] : e);
+    }
   }
   return settled;
 }
 
 export const agentAddress = () => (config.privateKey ? privateKeyToAccount(config.privateKey).address : undefined);
+
+/**
+ * Clanker needs every token address to end in 0xcccc, so the winner's salt is mined here and registered on the
+ * arena before settling (anyone may register; the arena checks it). Skipped for other arenas and unbacked wars.
+ */
+async function ensureClankerSalt(id: bigint, w: { arenaId: number; stock: Address; totalBacked: bigint }) {
+  if (w.totalBacked === 0n) return;
+  const router = await publicClient.readContract({ ...room(), functionName: "router" });
+  const [adapter] = await publicClient.readContract({ address: router, abi: launchRouterAbi, functionName: "arenas", args: [BigInt(w.arenaId)] });
+  const arena = { address: adapter, abi: clankerArenaAbi } as const;
+  if ((await publicClient.readContract({ ...arena, functionName: "arenaName" })) !== "Clanker") return;
+
+  const memes = await publicClient.readContract({ ...room(), functionName: "getMemes", args: [id] });
+  const m = memes.reduce((best, x) => (x.backed > best.backed ? x : best)); // same pick as WarRoom.settle
+  const p = { name: m.name, symbol: m.symbol, uri: m.uri, pairedStock: w.stock, creator: m.creator };
+  const hash = await publicClient.readContract({ ...arena, functionName: "initCodeHash", args: [p] });
+  if ((await publicClient.readContract({ ...arena, functionName: "saltOf", args: [hash] })) !== `0x${"0".repeat(64)}`) return;
+
+  const factory = await publicClient.readContract({ ...arena, functionName: "factory" });
+  const deployer = await publicClient.readContract({ address: factory, abi: parseAbi(["function tokenDeployer() view returns (address)"]), functionName: "tokenDeployer" });
+  const salt = mineSalt(hash, deployer, adapter);
+  const wl = wallet();
+  const tx = await wl.writeContract({ ...arena, functionName: "registerSalt", args: [p, salt], account: wl.account, chain: config.chain });
+  await publicClient.waitForTransactionReceipt({ hash: tx });
+  console.log(`[settle] war ${id}: registered Clanker salt for $${m.symbol}`);
+}
+
+/** On mainnet a war only opens on a stock the Clanker arena can launch into (it has a route). */
+export async function canLaunch(stock: Address): Promise<boolean> {
+  const router = await publicClient.readContract({ ...room(), functionName: "router" });
+  const [adapter] = await publicClient.readContract({ address: router, abi: launchRouterAbi, functionName: "arenas", args: [BigInt(config.arenaId)] });
+  const arena = { address: adapter, abi: clankerArenaAbi } as const;
+  if ((await publicClient.readContract({ ...arena, functionName: "arenaName" })) !== "Clanker") return true;
+  const [swapType] = await publicClient.readContract({ ...arena, functionName: "routes", args: [stock] });
+  return swapType !== 0;
+}

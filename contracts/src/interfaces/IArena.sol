@@ -5,6 +5,10 @@ pragma solidity ^0.8.28;
 /// @notice A launchpad adapter. Each partner launchpad (Clanker, o1, Sento, BaseStonk, Stonks Exchange...)
 ///         gets one adapter that launches a coin paired with a tokenized stock and makes a first buy.
 interface IArena {
+    /// @notice An adapter reverts with this when it can't launch yet but may later (missing salt, price moved).
+    ///         WarRoom lets it revert `settle` instead of refunding, so nobody can force a refund with it.
+    error ArenaNotReady(string why);
+
     struct LaunchParams {
         string name;
         string symbol;

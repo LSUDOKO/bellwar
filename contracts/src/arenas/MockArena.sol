@@ -28,7 +28,13 @@ contract MockArena is IArena {
     address[] public launched;
     mapping(address coin => uint256 usdcRaised) public raised;
 
-    event Launched(address indexed coin, address indexed pairedStock, address indexed creator, uint256 usdc, uint256 coins);
+    event Launched(
+        address indexed coin,
+        address indexed pairedStock,
+        address indexed creator,
+        uint256 usdc,
+        uint256 coins
+    );
 
     error OnlyRouter();
 

@@ -13,6 +13,7 @@ const contracts = [
   ["MockUSDC", "mockUsdcAbi"],
   ["MockStockToken", "mockStockTokenAbi"],
   ["MockArena", "mockArenaAbi"],
+  ["ClankerArena", "clankerArenaAbi"],
   ["MemeCoin", "memeCoinAbi"],
 ];
 

@@ -1,6 +1,6 @@
 import type { Address } from "viem";
 import { detectBells, bellKey, bellText } from "./bells.ts";
-import { agentAddress, openWar, settleDue } from "./chain.ts";
+import { agentAddress, canLaunch, openWar, settleDue } from "./chain.ts";
 import { config } from "./config.ts";
 import { draftMemes } from "./memes.ts";
 import { listStocks, quote, ticker } from "./stocks.ts";
@@ -18,7 +18,9 @@ async function ring() {
   const stocks = await listStocks();
   const quotes = await quote(stocks);
   log(`[bell] ${quotes.length} NAV feeds read on Base mainnet`);
-  const playable = quotes.filter((q) => pairedToken(q.symbol, q.address));
+  const paired = quotes.filter((q) => pairedToken(q.symbol, q.address));
+  const launchable = config.warRoom ? await Promise.all(paired.map((q) => canLaunch(pairedToken(q.symbol, q.address)!))) : [];
+  const playable = config.warRoom ? paired.filter((_, i) => launchable[i]) : paired;
   const bells = detectBells(playable, config.bellThresholdPct, new Set(state.rung), config.maxWarsPerRun);
   if (bells.length === 0) log(`[bell] no move ≥ ${config.bellThresholdPct}% on ${playable.length} playable stocks`);
 
