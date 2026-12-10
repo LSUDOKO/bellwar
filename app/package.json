@@ -9,8 +9,8 @@
     "lint": "eslint",
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",
-    "start:vinext": "vite preview",
-    "deploy:vinext": "vinext-cloudflare deploy"
+    "start:vinext": "wrangler dev --config dist/server/wrangler.json",
+    "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
     "@base-org/account": "^2.6.0",
@@ -29,7 +29,7 @@
     "wagmi": "^3.7.12"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.0.1",
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -37,12 +37,12 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitejs/plugin-rsc": "^0.5.41",
-    "cf": "^1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vite": "8.3.0"
+    "vite": "8.3.0",
+    "wrangler": "^4.172.1"
   },
   "packageManager": "pnpm@11.11.0",
   "type": "module"
