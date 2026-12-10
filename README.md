@@ -106,7 +106,7 @@ Test stock tokens: NVDAc, TSLAc, AAPLc, COINc, ANTc (addresses in the deployment
 cast wallet import bellwar-deployer --interactive   # never put a key in a file
 bash scripts/bridge-sepolia.sh 0.25                  # optional: bridge ETH from Ethereum Sepolia
 bash scripts/deploy-sepolia.sh                       # set ETHERSCAN_API_KEY first to verify
-bash scripts/add-operator.sh 0xAGENT_ADDRESS         # let the agent wallet open and settle wars
+bash scripts/add-operator.sh 0xAGENT_ADDRESS         # agent wallet: operator role + 0.01 ETH gas
 ```
 
 Then set the `NEXT_PUBLIC_*` variables in the app and the agent variables from the script output.
