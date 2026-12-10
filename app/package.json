@@ -6,11 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@base-org/account": "^2.6.0",
     "@tanstack/react-query": "^5.108.7",
+    "@vinext/cloudflare": "^1.5.1",
     "@x402/core": "^2.33.0",
     "@x402/evm": "^2.33.0",
     "@x402/svm": "^2.33.0",
@@ -18,18 +23,27 @@
     "ox": "^1.9.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
     "viem": "^2.58.10",
+    "vinext": "^1.4.8",
     "wagmi": "^3.7.12"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "8.3.0"
   },
-  "packageManager": "pnpm@11.11.0"
+  "packageManager": "pnpm@11.11.0",
+  "type": "module"
 }
