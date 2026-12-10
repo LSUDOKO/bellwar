@@ -28,7 +28,7 @@ export const stocks: { symbol: string; address: Address }[] = (process.env.NEXT_
     return { symbol, address: addr(address) };
   });
 
-export const builderCode = process.env.NEXT_PUBLIC_BUILDER_CODE ?? "";
+export const builderCode = process.env.NEXT_PUBLIC_BUILDER_CODE || "bc_oke9n14n";
 export const paymasterUrl = process.env.NEXT_PUBLIC_PAYMASTER_URL ?? "";
 export const isTestnet = chain.id !== base.id;
 export const explorer = chain.blockExplorers?.default.url ?? "";

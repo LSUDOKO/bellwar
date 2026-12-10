@@ -13,7 +13,7 @@ export const config = {
   warRoom: env.WAR_ROOM as Address | undefined,
   arenaId: Number(env.ARENA_ID ?? 0),
   /** Builder Code for the agent wallet (POST api.base.dev/v1/agents/builder-codes). */
-  builderCode: env.BUILDER_CODE ?? "",
+  builderCode: env.BUILDER_CODE ?? "bc_oke9n14n",
   anthropicModel: env.ANTHROPIC_MODEL ?? "claude-opus-5-5",
   /** Absolute % move between Chainlink rounds that rings the bell. */
   bellThresholdPct: Number(env.BELL_THRESHOLD_PCT ?? 4),
