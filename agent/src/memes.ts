@@ -20,9 +20,8 @@ Each meme has a short name (max 32 chars), a ticker (2-10 uppercase letters/digi
 ironic, one absurd. Be funny and specific to the company and the move. No slurs, no claims of real financial
 returns, no impersonating real people, and never present the coin as the stock itself.`;
 
-/** Drafts memes with Claude; falls back to templates when no API key is set or the call fails. */
+/** Drafts memes with Claude (API key, auth token, or `ant auth login` profile); falls back to templates if the call fails. */
 export async function draftMemes(bell: string, company: string): Promise<{ memes: Meme[]; source: "claude" | "template" }> {
-  if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) return { memes: templateMemes(bell), source: "template" };
   try {
     const client = new Anthropic();
     const res = await client.beta.messages.parse({
