@@ -14,3 +14,4 @@ contracts/broadcast/*/31337/
 coverage/
 contracts/lib/
 .bellringer-state.json
+contracts/broadcast/**/dry-run/

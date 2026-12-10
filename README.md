@@ -86,13 +86,27 @@ AGENT_PRIVATE_KEY=0xac09...ff80 pnpm start demo NVDAc 6.2
 Agent commands: `once` (check bells, then settle due wars), `watch` (loop), `bell`, `settle`, `demo SYMBOL MOVE`.
 Without `AGENT_PRIVATE_KEY` the agent runs as a dry run and only logs what it would do.
 
+## Live on Base Sepolia
+
+Deployed at block 69855422 (full list in [`deployments/base-sepolia.json`](deployments/base-sepolia.json)):
+
+| Contract | Address |
+|---|---|
+| WarRoom | [`0x0913649F0Da44608d68C8c6B2120eeD32BD588A9`](https://sepolia.basescan.org/address/0x0913649F0Da44608d68C8c6B2120eeD32BD588A9) |
+| LaunchRouter | [`0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b`](https://sepolia.basescan.org/address/0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b) |
+| SeasonPoints | [`0x9F320089d04F81e36434A2a8DB8679331367AEE0`](https://sepolia.basescan.org/address/0x9F320089d04F81e36434A2a8DB8679331367AEE0) |
+| Test USDC | [`0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48`](https://sepolia.basescan.org/address/0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48) |
+| MockArena (arena 0) | [`0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D`](https://sepolia.basescan.org/address/0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D) |
+
+Test stock tokens: NVDAc, TSLAc, AAPLc, COINc, ANTc (addresses in the deployment file).
+
 ## Deploy to Base Sepolia
 
 ```bash
-cast wallet import bellwar-deployer --interactive          # never put a key in a file
-cd contracts
-OPERATOR=<agent address> forge script script/Deploy.s.sol \
-  --rpc-url base_sepolia --account bellwar-deployer --broadcast --verify
+cast wallet import bellwar-deployer --interactive   # never put a key in a file
+bash scripts/bridge-sepolia.sh 0.25                  # optional: bridge ETH from Ethereum Sepolia
+bash scripts/deploy-sepolia.sh                       # set ETHERSCAN_API_KEY first to verify
+bash scripts/add-operator.sh 0xAGENT_ADDRESS         # let the agent wallet open and settle wars
 ```
 
 Then set the `NEXT_PUBLIC_*` variables in the app and the agent variables from the script output.

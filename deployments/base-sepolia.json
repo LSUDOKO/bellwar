@@ -1,0 +1,24 @@
+{
+  "chainId": 84532,
+  "network": "base-sepolia",
+  "deployer": "0x399792EbdbFb969c7E9775c5503f538adB6Cb6ED",
+  "operator": "0x399792EbdbFb969c7E9775c5503f538adB6Cb6ED",
+  "block": 69855422,
+  "contracts": {
+    "MockArena": "0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D",
+    "USDC": "0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48",
+    "LaunchRouter": "0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b",
+    "SeasonPoints": "0x9F320089d04F81e36434A2a8DB8679331367AEE0",
+    "WarRoom": "0x0913649F0Da44608d68C8c6B2120eeD32BD588A9"
+  },
+  "stocks": {
+    "NVDAc": "0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307",
+    "TSLAc": "0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69",
+    "AAPLc": "0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3",
+    "COINc": "0x68ABb29989D7AeDDa2A558A67aB0166B46626B46",
+    "ANTc": "0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0"
+  },
+  "arenas": {
+    "0": "MockArena"
+  }
+}
