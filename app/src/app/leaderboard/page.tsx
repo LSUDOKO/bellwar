@@ -1,11 +1,10 @@
 "use client";
+import { TierBadge } from "@/components/TierBadge";
 import { useAccount, useReadContract } from "wagmi";
 import { seasonPointsAbi } from "@/lib/abi";
 import { addresses } from "@/lib/env";
 import { short } from "@/lib/format";
 
-const TIERS = ["—", "Bell Hop", "Ringer", "War Chief", "Bellwarlord"];
-const tierOf = (p: number) => (p >= 10_000 ? 4 : p >= 2_000 ? 3 : p >= 500 ? 2 : p >= 100 ? 1 : 0);
 
 export default function Leaderboard() {
   const { address } = useAccount();
@@ -53,7 +52,7 @@ export default function Leaderboard() {
               <tr key={r.u} className={`border-b border-line/60 ${r.u.toLowerCase() === address?.toLowerCase() ? "bg-base/10" : ""}`}>
                 <td className="px-4 py-3 font-mono text-mute">{i + 1}</td>
                 <td className="px-4 py-3 font-mono">{short(r.u)}</td>
-                <td className="px-4 py-3">{TIERS[tierOf(r.p)]}</td>
+                <td className="px-4 py-3"><TierBadge points={r.p} /></td>
                 <td className="px-4 py-3 text-right font-mono">{r.s}🔥</td>
                 <td className="px-4 py-3 text-right font-mono font-semibold">{r.p.toLocaleString()}</td>
               </tr>

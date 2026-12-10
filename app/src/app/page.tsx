@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { BellIcon } from "@/components/BellIcon";
+import { Hero } from "@/components/landing/Hero";
+import { About, Badges, Closing, HowToPlay, Warnomics } from "@/components/landing/Sections";
 import { StatsStrip } from "@/components/StatsStrip";
 import { WarCard } from "@/components/WarCard";
 import { useNow } from "@/hooks/useNow";
@@ -22,39 +23,23 @@ export default function Home() {
   });
 
   return (
-    <div className="space-y-10">
-      <section className="grid-bg relative overflow-hidden rounded-3xl border border-line px-6 py-14 md:px-12">
-        <div className="max-w-2xl">
-          <span className="chip text-bell">
-            <BellIcon className="h-3.5 w-3.5" ringing /> Stocks Maxxing Season
-          </span>
-          <h1 className="mt-5 font-display text-4xl font-bold leading-tight tracking-tight md:text-6xl">
-            The market rings the bell.<br />
-            <span className="text-base-2">The memes go to war.</span>
-          </h1>
-          <p className="mt-5 text-lg text-mute">
-            When a tokenized stock makes a move, our AI Bellringer drafts the memes. Back the one you believe in with
-            USDC. The winner launches on Base, paired with the stock. Lose, and you get every cent back.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3 text-sm text-mute">
-            {["1 · Bell rings", "2 · Back a meme", "3 · Winner launches", "4 · Claim coins or refund"].map((s) => (
-              <span key={s} className="chip">{s}</span>
-            ))}
-          </div>
-        </div>
-      </section>
+    <div className="space-y-24">
+      <Hero />
+      <About />
 
+      <section id="wars" className="scroll-mt-28 space-y-6">
+        <h2 className="heading text-center text-5xl md:text-7xl">War room</h2>
       <StatsStrip />
 
-      <section>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-display text-2xl font-bold">War room</h2>
-          <div className="flex gap-1 rounded-xl border border-line bg-panel p-1">
+      <div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-lg font-extrabold">Pick a war, then pick a meme.</p>
+          <div className="flex gap-1 rounded-xl border-[3px] border-ink bg-lilac-pale p-1">
             {tabs.map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? "bg-panel-2 text-white" : "text-mute hover:text-white"}`}
+                className={`rounded-lg px-3 py-1.5 text-sm font-extrabold ${tab === t ? "bg-lime ring-2 ring-ink" : "hover:bg-panel-2"}`}
               >
                 {t}
               </button>
@@ -78,11 +63,23 @@ export default function Home() {
             ))}
           </div>
         )}
+      </div>
       </section>
+
+      <HowToPlay />
+      <Warnomics />
+      <Badges />
+      <Closing />
     </div>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <div className="card px-6 py-16 text-center text-mute">{text}</div>;
+  return (
+    <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/stickers/arena-bell.webp" alt="" className="sticker ring-bell h-20 w-auto" />
+      <p className="max-w-md text-lg font-extrabold">{text}</p>
+    </div>
+  );
 }

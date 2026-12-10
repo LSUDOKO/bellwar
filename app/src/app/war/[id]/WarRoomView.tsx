@@ -11,6 +11,7 @@ import { useBellwarTx, type Call } from "@/hooks/useBellwarTx";
 import { useNow } from "@/hooks/useNow";
 import { BellIcon } from "@/components/BellIcon";
 import { WarStatus } from "@/components/WarCard";
+import { mascot } from "@/lib/stickers";
 
 const room = { address: addresses.warRoom, abi: warRoomAbi } as const;
 
@@ -53,15 +54,17 @@ export function WarRoomView({ id }: { id: bigint }) {
 
   return (
     <div className="space-y-8">
-      <Link href="/" className="text-sm text-mute hover:text-white">← All wars</Link>
+      <Link href="/" className="text-sm text-mute hover:text-grape">← All wars</Link>
 
-      <section className="card grid-bg p-6 md:p-8">
+      <section className="card grid-bg relative overflow-hidden p-6 md:p-8">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={mascot(sym)} alt="" className="sticker bob pointer-events-none absolute -bottom-4 right-4 hidden w-40 md:block" />
         <div className="flex flex-wrap items-center gap-3">
           <span className="chip font-mono"><BellIcon className="h-3.5 w-3.5 text-bell" ringing={open} /> {sym}</span>
           <WarStatus war={war} now={now} />
           <span className="chip text-mute">War #{id.toString()}</span>
         </div>
-        <h1 className="mt-4 font-display text-3xl font-bold leading-tight md:text-4xl">{war.bell}</h1>
+        <h1 className="mt-4 max-w-3xl font-display text-3xl leading-tight md:pr-44 md:text-5xl">{war.bell}</h1>
         <div className="mt-6 grid grid-cols-3 gap-4 text-sm">
           <Stat k={open ? "Closes in" : "Closed"} v={open ? t.label : new Date(Number(war.closesAt) * 1000).toLocaleString()} />
           <Stat k="Total backed" v={usd(total)} />

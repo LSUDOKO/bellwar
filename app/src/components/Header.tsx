@@ -1,38 +1,49 @@
+"use client";
 import Link from "next/link";
-import { BellIcon } from "./BellIcon";
+import { usePathname } from "next/navigation";
 import { ConnectButton } from "./ConnectButton";
 import { isTestnet, chain } from "@/lib/env";
 
 const nav = [
-  ["Wars", "/"],
+  ["Wars", "/#wars"],
+  ["How to play", "/#how"],
   ["Leaderboard", "/leaderboard"],
   ["Stats", "/stats"],
   ["My wars", "/me"],
 ] as const;
 
 export function Header() {
+  const path = usePathname();
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-        <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-          <BellIcon className="h-6 w-6 text-bell" />
-          Bellwar
+    <header className="sticky top-3 z-40 mx-auto max-w-6xl px-4 pt-3">
+      <div className="flex items-center gap-3 rounded-2xl border-[3px] border-ink bg-lilac-pale px-3 py-2 shadow-[4px_4px_0_var(--color-ink)]">
+        <Link href="/" className="flex items-center gap-1.5" aria-label="Bellwar home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/stickers/arena-bell.webp" alt="" className="h-8 w-auto -rotate-12" />
+          <span className="heading text-xl text-grape [-webkit-text-stroke:1px_var(--color-ink)]">BELLWAR</span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">
-          {nav.map(([label, href]) => (
-            <Link key={href} href={href} className="rounded-lg px-3 py-1.5 text-sm text-mute hover:bg-panel-2 hover:text-white">
-              {label}
-            </Link>
-          ))}
+        <nav className="mx-auto hidden items-center gap-2 lg:flex">
+          {nav.map(([label, href]) => {
+            const active = href === path;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`rounded-lg border-2 border-ink px-3 py-1 text-sm font-extrabold transition-colors ${active ? "bg-lime" : "bg-white hover:bg-lime"}`}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
-          {isTestnet && <span className="chip hidden text-bell sm:inline-flex">{chain.name}</span>}
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          {isTestnet && <span className="chip hidden bg-gold sm:inline-flex">{chain.name}</span>}
           <ConnectButton />
         </div>
       </div>
-      <nav className="flex gap-1 overflow-x-auto border-t border-line px-4 py-2 md:hidden">
+      <nav className="mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden">
         {nav.map(([label, href]) => (
-          <Link key={href} href={href} className="shrink-0 rounded-lg px-3 py-1 text-sm text-mute hover:text-white">
+          <Link key={href} href={href} className="shrink-0 rounded-lg border-2 border-ink bg-white px-3 py-1 text-sm font-extrabold">
             {label}
           </Link>
         ))}

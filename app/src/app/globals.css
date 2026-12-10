@@ -1,58 +1,110 @@
 @import "tailwindcss";
 
+/* Bellwar meme theme: lilac page, grape hero frames, ink outlines with hard shadows, lime calls to action. */
 @theme {
-  --color-ink: #07080c;
-  --color-panel: #0e1118;
-  --color-panel-2: #141925;
-  --color-line: #222a3a;
-  --color-mute: #8a93a6;
-  --color-base: #0052ff;
-  --color-base-2: #3b7bff;
-  --color-bell: #ffb547;
-  --color-bull: #27d17f;
-  --color-bear: #ff5470;
-  --font-display: var(--font-grotesk), ui-sans-serif, system-ui;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui;
+  --color-lilac: #b98af5;
+  --color-lilac-pale: #efe4ff;
+  --color-grape: #5b1bb5;
+  --color-grape-deep: #2c0a63;
+  --color-lime: #8cf23d;
+  --color-gold: #ffc83a;
+
+  /* Tokens the app pages already use, remapped to the light theme. */
+  --color-ink: #14062b;
+  --color-panel: #efe4ff;
+  --color-panel-2: #dcc8ff;
+  --color-line: #14062b;
+  --color-mute: #5a3f86;
+  --color-base: #5b1bb5;
+  --color-base-2: #5b1bb5;
+  --color-bell: #9a5800;
+  --color-bull: #17802a;
+  --color-bear: #c8183f;
+
+  --font-display: var(--font-bowlby), ui-sans-serif, system-ui;
+  --font-sans: var(--font-sniglet), ui-rounded, system-ui;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(0, 82, 255, 0.18), transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, rgba(255, 181, 71, 0.08), transparent 60%),
-    var(--color-ink);
-  color: #e8ecf4;
+  background-color: var(--color-lilac);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.14) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.1) 0 2px, transparent 3px);
+  background-size: 140px 140px, 190px 190px;
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  font-synthesis: none;
+  overflow-x: clip;
 }
 
-.grid-bg {
-  background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 48px 48px;
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-lime);
+  outline-offset: 2px;
 }
 
 @utility card {
-  @apply rounded-2xl border border-line bg-panel/80 backdrop-blur;
+  @apply rounded-2xl border-[3px] border-ink bg-panel shadow-[5px_5px_0_var(--color-ink)];
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border-[3px] border-ink px-4 py-2 text-sm font-extrabold text-ink shadow-[3px_3px_0_var(--color-ink)] transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-base text-white hover:bg-base-2;
+  @apply btn bg-lime;
 }
 @utility btn-bell {
-  @apply btn bg-bell text-ink hover:brightness-110;
+  @apply btn bg-gold;
 }
 @utility btn-ghost {
-  @apply btn border border-line bg-panel-2 text-white hover:border-mute;
+  @apply btn bg-lilac-pale;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-line bg-panel-2 px-2.5 py-0.5 text-xs font-medium;
+  @apply inline-flex items-center gap-1 rounded-full border-2 border-ink bg-lilac-pale px-2.5 py-0.5 text-xs font-extrabold;
+}
+
+/* Giant bubble letters: pale gradient fill, ink outline, ink drop. */
+.bubble {
+  font-family: var(--font-display);
+  background: linear-gradient(180deg, #ffffff 0%, #e6d3ff 45%, #a771f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 3px var(--color-ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 6px 0 var(--color-ink));
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+
+.heading {
+  font-family: var(--font-display);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.grid-bg {
+  background-image: radial-gradient(rgb(20 6 43 / 0.12) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+.sticker {
+  filter: drop-shadow(3px 4px 0 rgb(20 6 43 / 0.35));
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 @keyframes ring {
@@ -66,3 +118,11 @@ body {
 
 @keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
 .live-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+
+@keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.bob { animation: bob 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-bell, .live-dot, .bob { animation: none; }
+  html { scroll-behavior: auto; }
+}

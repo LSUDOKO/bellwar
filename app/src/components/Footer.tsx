@@ -1,14 +1,18 @@
+import { Socials } from "./landing/bits";
+
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-xs text-mute md:flex-row md:items-center md:justify-between">
-        <p>
-          Bellwar is a meme game around tokenized-stock market events on Base. Memecoins are not stocks and carry
-          no rights to the underlying company. Not available to US persons. Nothing here is financial advice.
-        </p>
-        <p className="shrink-0">
-          Built on <span className="text-base-2">Base</span> ·{" "}
-          <a className="underline hover:text-white" href="https://github.com/LSUDOKO/bellwar">Source</a>
+    <footer className="mx-auto mt-24 max-w-6xl px-4 pb-10">
+      <div className="relative overflow-hidden rounded-[28px] border-[3px] border-ink bg-lilac-pale p-6 shadow-[7px_7px_0_var(--color-ink)] md:p-10">
+        <p className="heading max-w-xl text-4xl md:text-6xl">Back the bell. Win the war.</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/stickers/gladiator-aapl.webp" alt="" className="sticker absolute -bottom-2 right-4 hidden w-56 md:block" />
+        <div className="mt-6">
+          <Socials />
+        </div>
+        <p className="mt-6 max-w-2xl text-sm text-mute">
+          Bellwar is a meme game around tokenized-stock market events on Base. Memecoins are not stocks and carry no
+          rights to the underlying company. Not available to US persons. Nothing here is financial advice.
         </p>
       </div>
     </footer>

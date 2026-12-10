@@ -1,4 +1,5 @@
 "use client";
+import { TierBadge } from "@/components/TierBadge";
 import Link from "next/link";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { seasonPointsAbi, warRoomAbi } from "@/lib/abi";
@@ -6,17 +7,12 @@ import { addresses } from "@/lib/env";
 import { compact, usd } from "@/lib/format";
 import { stockSymbol, useWars } from "@/lib/wars";
 
-const TIERS = ["No tier yet", "Bell Hop", "Ringer", "War Chief", "Bellwarlord"];
 
 export default function Me() {
   const { address } = useAccount();
   const { wars } = useWars(100);
   const { data: player } = useReadContract({
     address: addresses.points, abi: seasonPointsAbi, functionName: "players",
-    args: address ? [address] : undefined, query: { enabled: !!address },
-  });
-  const { data: tier } = useReadContract({
-    address: addresses.points, abi: seasonPointsAbi, functionName: "tierOf",
     args: address ? [address] : undefined, query: { enabled: !!address },
   });
   const room = { address: addresses.warRoom, abi: warRoomAbi } as const;
@@ -45,7 +41,9 @@ export default function Me() {
     <div className="space-y-8">
       <div className="grid gap-4 md:grid-cols-4">
         <Card k="Points" v={points.toString()} />
-        <Card k="Tier" v={TIERS[Number(tier ?? 0)]} />
+        <div className="card flex items-center gap-3 px-5 py-4">
+          <TierBadge points={Number(points)} big />
+        </div>
         <Card k="Streak" v={`${streak} 🔥`} />
         <Card k="Best streak" v={String(best)} />
       </div>

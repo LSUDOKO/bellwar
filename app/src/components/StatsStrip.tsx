@@ -24,11 +24,11 @@ export function StatsStrip() {
     ["Backers", s.backers?.toString()],
   ];
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-[3px] overflow-hidden rounded-2xl border-[3px] border-ink bg-ink shadow-[5px_5px_0_var(--color-ink)] md:grid-cols-4">
       {items.map(([k, v]) => (
         <div key={k} className="bg-panel px-5 py-4">
           <div className="text-xs uppercase tracking-wider text-mute">{k}</div>
-          <div className="mt-1 font-mono text-2xl font-semibold">{v ?? "—"}</div>
+          <div className="heading mt-1 text-3xl">{v ?? "—"}</div>
         </div>
       ))}
     </div>
