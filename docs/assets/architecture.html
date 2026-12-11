@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bellwar architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --paper:#faf5ff; --ink:#1a0b2e; --muted:#5a1f93; }
+  body { font-family:'Geist',system-ui,sans-serif; background:var(--paper); color:var(--ink); padding:0; }
+  .frame { width:1200px; }
+  .diagram-container { width:100%; overflow-x:auto; }
+  svg { width:100%; min-width:1200px; display:block; }
+</style>
+</head>
+<body>
+<div class="frame"><div class="diagram-container">
+<svg id="diagram" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+  <title id="architecture-title">Bellwar architecture on Base Sepolia</title>
+  <desc id="architecture-desc">Stock price feeds drive an AI agent that opens wars in the WarRoom contract; players back memes through the web app, and WarRoom launches winners through LaunchRouter and an Arena while minting season points.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5a1f93"/></marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8137b9"/></marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2775ca"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#faf5ff"/>
+
+  <!-- title -->
+  <text x="40" y="44" fill="#5a1f93" font-family="Geist Mono" font-size="11" letter-spacing="0.18em">ARCHITECTURE · BASE SEPOLIA</text>
+  <text x="40" y="76" fill="#1a0b2e" font-family="Instrument Serif" font-size="28">The market rings the bell. Memes go to war.</text>
+
+  <!-- zones -->
+  <rect x="20" y="104" width="260" height="232" rx="8" fill="rgba(26,11,46,0.02)" stroke="rgba(26,11,46,0.14)" stroke-width="0.8"/>
+  <rect x="36" y="108" width="184" height="14" rx="2" fill="#faf5ff"/>
+  <text x="128" y="118" fill="#7a6a8f" font-family="Geist Mono" font-size="9" text-anchor="middle" letter-spacing="0.14em">BASE MAINNET · READ ONLY</text>
+
+  <rect x="620" y="104" width="560" height="400" rx="8" fill="rgba(26,11,46,0.02)" stroke="rgba(26,11,46,0.14)" stroke-width="0.8"/>
+  <rect x="636" y="108" width="196" height="14" rx="2" fill="#faf5ff"/>
+  <text x="734" y="118" fill="#7a6a8f" font-family="Geist Mono" font-size="9" text-anchor="middle" letter-spacing="0.14em">BASE SEPOLIA · CONTRACTS</text>
+
+  <!-- arrows (before nodes) -->
+  <path d="M260,168 H292 Q300,168 300,176 V208 Q300,216 308,216 H340" fill="none" stroke="#2775ca" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+  <path d="M260,280 H302 Q310,280 310,272 V248 Q310,240 318,240 H340" fill="none" stroke="#2775ca" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+
+  <path d="M560,228 H592 Q600,228 600,236 V304 Q600,312 608,312 H640" fill="none" stroke="#8137b9" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <rect x="608" y="262" width="92" height="14" rx="2" fill="#faf5ff"/>
+  <text x="654" y="272" fill="#8137b9" font-family="Geist Mono" font-size="9" text-anchor="middle" letter-spacing="0.08em">OPEN · SETTLE</text>
+
+  <path d="M560,448 H592 Q600,448 600,440 V352 Q600,344 608,344 H640" fill="none" stroke="#8137b9" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <rect x="608" y="390" width="92" height="14" rx="2" fill="#faf5ff"/>
+  <text x="654" y="400" fill="#8137b9" font-family="Geist Mono" font-size="9" text-anchor="middle" letter-spacing="0.08em">BACK · CLAIM</text>
+
+  <line x1="260" y1="448" x2="336" y2="448" stroke="#5a1f93" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="270" y="424" width="56" height="14" rx="2" fill="#faf5ff"/>
+  <text x="298" y="434" fill="#5a1f93" font-family="Geist Mono" font-size="9" text-anchor="middle" letter-spacing="0.08em">PASSKEY</text>
+
+  <path d="M860,312 H892 Q900,312 900,304 V176 Q900,168 908,168 H940" fill="none" stroke="#5a1f93" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M860,344 H892 Q900,344 900,352 V440 Q900,448 908,448 H940" fill="none" stroke="#5a1f93" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="1050" y1="200" x2="1050" y2="244" stroke="#5a1f93" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <rect x="1060" y="214" width="56" height="14" rx="2" fill="#faf5ff"/>
+  <text x="1088" y="224" fill="#5a1f93" font-family="Geist Mono" font-size="9" text-anchor="middle" letter-spacing="0.08em">LAUNCH</text>
+
+  <!-- nodes -->
+  <g>
+    <rect x="40" y="136" width="220" height="64" rx="6" fill="#ffffff" stroke="#2775ca" stroke-width="1"/>
+    <text x="56" y="164" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">Chainlink NAV feeds</text>
+    <text x="56" y="184" fill="#5a1f93" font-family="Geist Mono" font-size="10">NVDAc · TSLAc · AAPLc · …</text>
+  </g>
+  <g>
+    <rect x="40" y="248" width="220" height="64" rx="6" fill="#ffffff" stroke="#2775ca" stroke-width="1"/>
+    <text x="56" y="276" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">Tokenized Stocks API</text>
+    <text x="56" y="296" fill="#5a1f93" font-family="Geist Mono" font-size="10">Coinbase · public</text>
+  </g>
+  <g>
+    <rect x="340" y="192" width="220" height="72" rx="6" fill="#ede0f7" stroke="#8137b9" stroke-width="1.4"/>
+    <rect x="356" y="202" width="38" height="14" rx="2" fill="#8137b9"/>
+    <text x="375" y="212" fill="#ffffff" font-family="Geist Mono" font-size="9" text-anchor="middle">AGENT</text>
+    <text x="356" y="236" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">Bellringer</text>
+    <text x="356" y="254" fill="#5a1f93" font-family="Geist Mono" font-size="10">Node 22 · Claude Opus · viem</text>
+  </g>
+  <g>
+    <rect x="40" y="416" width="220" height="64" rx="6" fill="#ffffff" stroke="#1a0b2e" stroke-width="1"/>
+    <text x="56" y="444" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">Players</text>
+    <text x="56" y="464" fill="#5a1f93" font-family="Geist Mono" font-size="10">Base Account smart wallet</text>
+  </g>
+  <g>
+    <rect x="340" y="412" width="220" height="72" rx="6" fill="#ffffff" stroke="#1a0b2e" stroke-width="1"/>
+    <rect x="356" y="422" width="30" height="14" rx="2" fill="#1a0b2e"/>
+    <text x="371" y="432" fill="#ffffff" font-family="Geist Mono" font-size="9" text-anchor="middle">APP</text>
+    <text x="356" y="456" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">Bellwar web app</text>
+    <text x="356" y="474" fill="#5a1f93" font-family="Geist Mono" font-size="10">Next.js 16 · Workers · paymaster</text>
+  </g>
+  <g>
+    <rect x="640" y="276" width="220" height="104" rx="6" fill="#6ce736" stroke="#1a0b2e" stroke-width="1.6"/>
+    <rect x="656" y="288" width="64" height="14" rx="2" fill="#1a0b2e"/>
+    <text x="688" y="298" fill="#6ce736" font-family="Geist Mono" font-size="9" text-anchor="middle">CONTRACT</text>
+    <text x="656" y="328" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="18">WarRoom</text>
+    <text x="656" y="348" fill="#1a0b2e" font-family="Geist Mono" font-size="10">back · submitMeme · settle</text>
+    <text x="656" y="364" fill="#1a0b2e" font-family="Geist Mono" font-size="10">claim · refund</text>
+  </g>
+  <g>
+    <rect x="940" y="136" width="220" height="64" rx="6" fill="#ffffff" stroke="#1a0b2e" stroke-width="1"/>
+    <text x="956" y="164" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">LaunchRouter</text>
+    <text x="956" y="184" fill="#5a1f93" font-family="Geist Mono" font-size="10">registry of IArena adapters</text>
+  </g>
+  <g>
+    <rect x="940" y="248" width="220" height="64" rx="6" fill="#fff6d6" stroke="#1a0b2e" stroke-width="1"/>
+    <text x="956" y="276" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">Arena</text>
+    <text x="956" y="296" fill="#5a1f93" font-family="Geist Mono" font-size="10">MockArena · Clanker v5 on mainnet</text>
+  </g>
+  <g>
+    <rect x="940" y="416" width="220" height="64" rx="6" fill="#ffffff" stroke="#1a0b2e" stroke-width="1"/>
+    <text x="956" y="444" fill="#1a0b2e" font-family="Geist" font-weight="600" font-size="15">SeasonPoints</text>
+    <text x="956" y="464" fill="#5a1f93" font-family="Geist Mono" font-size="10">soulbound · streaks · tiers</text>
+  </g>
+
+  <!-- callout -->
+  <text x="640" y="540" fill="#5a1f93" font-family="Instrument Serif" font-style="italic" font-size="17">Every transaction carries Builder Code bc_oke9n14n (ERC-8021).</text>
+
+  <!-- legend strip -->
+  <line x1="40" y1="560" x2="1160" y2="560" stroke="rgba(26,11,46,0.12)" stroke-width="0.8"/>
+  <line x1="40" y1="580" x2="68" y2="580" stroke="#8137b9" stroke-width="2"/>
+  <text x="76" y="584" fill="#1a0b2e" font-family="Geist Mono" font-size="10">headline path</text>
+  <line x1="200" y1="580" x2="228" y2="580" stroke="#2775ca" stroke-width="1.4"/>
+  <text x="236" y="584" fill="#1a0b2e" font-family="Geist Mono" font-size="10">external read</text>
+  <line x1="360" y1="580" x2="388" y2="580" stroke="#5a1f93" stroke-width="1.4"/>
+  <text x="396" y="584" fill="#1a0b2e" font-family="Geist Mono" font-size="10">contract call</text>
+  <rect x="520" y="574" width="12" height="12" rx="2" fill="#6ce736" stroke="#1a0b2e"/>
+  <text x="540" y="584" fill="#1a0b2e" font-family="Geist Mono" font-size="10">focal contract</text>
+</svg>
+</div></div>
+</body>
+</html>

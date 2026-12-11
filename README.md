@@ -1,17 +1,64 @@
-# Bellwar
+<p align="center">
+  <img src="app/public/art/logo.svg" alt="Bellwar" width="360">
+</p>
 
-> The market rings the bell. Memes go to war.
+<p align="center">
+  <b>The market rings the bell. Memes go to war.</b><br>
+  An AI agent turns big moves in Coinbase tokenized stocks into onchain meme battles on Base.
+</p>
 
-Bellwar turns market-moving moments for Coinbase tokenized stocks on Base into live meme battles.
-An AI agent, the **Bellringer**, watches the real Chainlink NAV feeds of every tokenized stock. When one
-moves hard, it drafts three memes about the move and opens a timed **war** onchain. The community backs
-its favourite meme with USDC. When the war closes, the most-backed meme launches as a coin paired with
-that stock through a launchpad **Arena**, and its backers get the first buy pro rata. Backers of the
-losing memes get their USDC back in full.
+<p align="center">
+  <a href="https://bellwar.adoranto737.workers.dev"><b>Live app</b></a> ·
+  <a href="#onchain-proof">Onchain proof</a> ·
+  <a href="#contracts-on-base-sepolia">Contracts</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="docs/LAUNCH.md">Build in public</a>
+</p>
+
+<p align="center">
+  <img src="https://github.com/LSUDOKO/bellwar/actions/workflows/ci.yml/badge.svg" alt="CI">
+  <img src="https://img.shields.io/badge/network-Base%20Sepolia-0052FF" alt="Base Sepolia">
+  <img src="https://img.shields.io/badge/Builder%20Code-bc__oke9n14n-6ce736" alt="Builder Code">
+  <img src="https://img.shields.io/badge/track-Meme%20%26%20Community-8137b9" alt="Meme and Community track">
+</p>
+
+![Bellwar banner](docs/assets/banner.png)
+
+## About
+
+Tokenized stocks move every day, and every move is a story the internet wants to joke about. Bellwar puts
+those jokes onchain and lets the crowd decide which one wins.
+
+1. An AI agent, the **Bellringer**, watches the Chainlink NAV feed of every Coinbase tokenized stock on Base.
+2. When a stock moves hard, it **rings the bell**: Claude drafts three memes about the move, and the agent
+   opens a timed **war** in the `WarRoom` contract.
+3. Anyone can **back** a meme with USDC, or enter their own meme for a $5 stake.
+4. When the war closes, anyone can **settle** it. The most-backed meme **launches as a real coin** through a
+   launchpad Arena, paired with the stock it is about. Winning backers get the first buy, pro rata.
+5. Backers of every losing meme get **all their USDC back**. Nobody loses money for picking the wrong joke.
+
+Every action earns soulbound **season points** with daily streaks and tiers, shown on the leaderboard.
 
 Built for **Base Stocks Maxxing Season**, Meme & Community Economies track.
 
-![CI](https://github.com/LSUDOKO/bellwar/actions/workflows/ci.yml/badge.svg)
+![Bellwar in action](docs/assets/demo.gif)
+
+## Screenshots
+
+| Home | War room |
+|---|---|
+| ![Home](docs/assets/home.png) | ![War room](docs/assets/war.png) |
+| **Live wars** | **Onchain stats** |
+| ![Wars](docs/assets/wars.png) | ![Stats](docs/assets/stats.png) |
+
+<details>
+<summary>Leaderboard and the full war page</summary>
+
+![Leaderboard](docs/assets/leaderboard.png)
+
+![Full war page](docs/assets/war-full.png)
+
+</details>
 
 ## How a war works
 
@@ -20,58 +67,159 @@ flowchart LR
   A[Chainlink NAV feed moves] --> B[Bellringer rings the bell]
   B --> C[Claude drafts 3 memes]
   C --> D[War opens in WarRoom]
-  D --> E[Users back memes with USDC]
-  D --> F[Users submit their own meme]
+  D --> E[Players back memes with USDC]
+  D --> F[Players enter their own meme]
   E --> G[War closes, anyone settles]
   G --> H[Winner launches on an Arena]
-  H --> I[Winner backers claim coins]
-  G --> J[Loser backers claim refunds]
+  H --> I[Winning backers claim coins]
+  G --> J[Losing backers claim refunds]
 ```
 
-Every action earns soulbound **season points** with daily streaks and tiers, shown on the leaderboard.
+## Architecture
 
-## What is in the repo
+![Bellwar architecture](docs/assets/architecture.png)
 
-| Path | What | Stack |
+| Part | What it does | Stack |
 |---|---|---|
-| [`contracts/`](contracts) | `WarRoom`, `LaunchRouter`, `IArena` adapters, `SeasonPoints`, testnet mocks | Foundry, OpenZeppelin 5, Solidity 0.8.28 |
-| [`app/`](app) | Wars, live war room, claim and refund, leaderboard, stats, my wars, geo gate | Next.js 16, wagmi 3, viem, Base Account, Tailwind 4 |
-| [`agent/`](agent) | Bellringer: stock feed, bell detection, meme drafting, open and settle wars | Node 22, viem, Anthropic SDK |
-| [`docs/PLAN.md`](docs/PLAN.md) | Build plan and milestones | |
+| [`contracts/`](contracts) | `WarRoom`, `LaunchRouter`, `IArena` adapters (`MockArena`, `ClankerArena`), `SeasonPoints`, testnet mocks | Foundry, OpenZeppelin 5, Solidity 0.8.28 |
+| [`app/`](app) | Wars, live war room, claim and refund, leaderboard, stats, my wars, geo gate | Next.js 16 on Cloudflare Workers (vinext), wagmi 3, viem, Base Account, Tailwind 4 |
+| [`agent/`](agent) | Bellringer: reads stock feeds, detects bells, drafts memes, opens and settles wars | Node 22, viem, Anthropic SDK (Claude Opus) |
+| [`docs/`](docs) | Build plan, launch kit, design notes, README assets | |
 
 ### Contracts
 
-- **WarRoom**: timed wars with 2 to 4 memes. `back` commits USDC, `submitMeme` adds a community meme with a stake,
-  `settle` is permissionless after close, `claim` pays coins to winner backers and refunds everyone else. If the
-  Arena launch fails, everyone is refunded. A launch that can't happen yet (`ArenaNotReady`) keeps the war
-  retryable for a day instead of refunding. An invariant fuzz test checks no USDC is ever left stuck.
-- **LaunchRouter**: registry of Arena adapters. The WarRoom launches the winner through `IArena.launch`.
-- **ClankerArena (mainnet)**: launches the winning meme on Clanker v5 paired with the war's tokenized stock, and
-  spends the winners' USDC on the first buy in the same transaction (USDC to the stock on Aerodrome, then the stock
-  into the new coin). Coins go to WarRoom for the backers. The meme creator earns the coin's trading tax. The agent
-  mines each winner's `0xcccc` address salt before settling. Stocks without a deep pool, and launches too big for
-  the stock pool, are paired with USDC.
+- **WarRoom**: timed wars with 2 to 4 memes. `back` commits USDC, `submitMeme` adds a community meme with a
+  stake, `settle` is permissionless after close, `claim` pays coins to winning backers and refunds everyone
+  else. If the Arena launch fails, everyone is refunded. A launch that can't happen yet (`ArenaNotReady`) keeps
+  the war retryable for a day instead of refunding. An invariant fuzz test checks that no USDC is ever stuck.
+- **LaunchRouter**: a registry of Arena adapters. WarRoom launches the winner through `IArena.launch`.
+- **ClankerArena (mainnet)**: launches the winning meme on Clanker v5, paired with the war's tokenized stock,
+  and spends the winners' USDC on the first buy in the same transaction (USDC to the stock on Aerodrome, then
+  the stock into the new coin). The meme creator earns the coin's trading fee. Stocks without a deep pool are
+  paired with USDC.
 - **SeasonPoints**: soulbound points, daily streak bonus, tiers at 100 / 500 / 2,000 / 10,000 points.
-- **Mocks (testnet only)**: `MockUSDC` with a faucet, `MockStockToken` (8 decimals, `uiMultiplier`,
-  `balanceOfUI`, Chainlink-style `latestRoundData`), `MockArena` with a bonding-curve quote.
+- **Testnet mocks**: `MockUSDC` with a faucet, `MockStockToken` (8 decimals, `uiMultiplier`, Chainlink-style
+  `latestRoundData`), and `MockArena` with a bonding-curve quote.
 
 ### Base integration
 
-- **Builder Codes (ERC-8021)** on every transaction: the app sets `dataSuffix` in the wagmi config and as a
-  `sendCalls` capability for smart wallets; the agent sets it on its viem wallet client.
-- **Base Account** connector with batched calls (approve + back in one confirmation) and optional paymaster.
-- **Coinbase Tokenized Stocks**: the agent reads the public Tokenized Stocks API and each stock's Chainlink NAV feed
-  on Base mainnet.
+- **Builder Code (ERC-8021)** `bc_oke9n14n` on every transaction. The app sets `dataSuffix` in the wagmi config
+  and as a `sendCalls` capability for smart wallets; the agent sets it on its viem wallet client.
+- **Base Account** connector with batched calls: approve and back in one confirmation, gas paid by a CDP
+  paymaster.
+- **Coinbase Tokenized Stocks**: the agent reads the public Tokenized Stocks API and each stock's Chainlink NAV
+  feed on Base mainnet.
 
-### Compliance
+## Judging criteria and how Bellwar meets them
 
-Bellwar is not available to US persons. The app rewrites US traffic to a restricted page (`proxy.ts`, Vercel geo
-header, `BLOCKED_COUNTRIES`), and asks every visitor to confirm they are not a US person before they play.
-Memecoins are not stocks and carry no rights to any company.
+The track scores **50% traction, 25% product, 25% build in public**. Here is where Bellwar stands on each, with
+links you can check yourself. Every number below is read from the chain, not from a database.
+
+### Traction (50%)
+
+| What counts | Where Bellwar is today | How to check |
+|---|---|---|
+| Real onchain usage | 12 wars opened, $10 test USDC backed, 2 backers, 1 coin launched, 210 season points issued | [`/stats`](https://bellwar.adoranto737.workers.dev/stats) reads `WarRoom.stats()` live |
+| Attributed activity | Every agent and app transaction carries Builder Code `bc_oke9n14n` | The input data of any transaction below ends in the ERC-8021 suffix |
+| A loop that brings people back | Daily streak bonus, tiers, a public leaderboard, a new war every time a stock moves | [`/leaderboard`](https://bellwar.adoranto737.workers.dev/leaderboard) |
+| Low friction for new players | Passkey smart wallet, no seed phrase, sponsored gas, test USDC faucet in the app | Connect on the live app |
+
+How traction grows from here: every bell is a shareable moment. Each war has its own page, and the plan in
+[`docs/LAUNCH.md`](docs/LAUNCH.md) posts each new war to X and Farcaster as it opens. All traction is organic:
+Bellwar does not run its own wallets to pad its numbers.
+
+### Product (25%)
+
+| What counts | How Bellwar does it |
+|---|---|
+| A clear, fun idea | Market news becomes a meme contest anyone understands at a glance |
+| Fair by design | Losing backers get every cent back; settlement is permissionless; no admin can take funds |
+| Real integrations | Chainlink NAV feeds, Coinbase Tokenized Stocks API, Base Account, CDP paymaster, Clanker v5 on mainnet |
+| An AI that does real work | Claude writes the memes, and the agent runs the whole war on its own: open, settle, launch |
+| Quality | Foundry unit, fuzz and invariant tests, a mainnet fork test against live Clanker, CI on every push, a security review in [SECURITY.md](SECURITY.md) |
+| Compliance | Not available to US persons: geo gate plus a consent screen; memecoins carry no rights to any company |
+
+### Build in public (25%)
+
+| What counts | Where it lives |
+|---|---|
+| Open source from day one | This repo, with full commit history |
+| Plan and progress | [`docs/PLAN.md`](docs/PLAN.md), [issues](https://github.com/LSUDOKO/bellwar/issues) |
+| Launch kit | [`docs/LAUNCH.md`](docs/LAUNCH.md): demo script, X thread, daily posting cadence |
+| Updates on X | Posts tag [@buildonbase](https://x.com/buildonbase) with each new war and feature |
+
+## Onchain proof
+
+All transactions are on Base Sepolia and carry Builder Code `bc_oke9n14n`.
+
+### A full war, end to end (war #11)
+
+A 6-minute NVDAc war run by [`agent/scripts/e2e-war.ts`](agent/scripts/e2e-war.ts): get test USDC, back a meme,
+let the war close, settle it, launch the winner and claim the coins.
+
+| Step | Transaction |
+|---|---|
+| Faucet: get test USDC | [`0xee42…1bbc`](https://sepolia.basescan.org/tx/0xee42715e5763ac48d35e612339a61157b196ded18ace393c490798fb4b071bbc) |
+| Approve USDC for WarRoom | [`0x3575…cdcc`](https://sepolia.basescan.org/tx/0x35754e62dc774a71d3ca1a0a847b68986336224b49090ad97c2bb26f7d81cdcc) |
+| Back meme 0 with 5 USDC | [`0xff13…c12d`](https://sepolia.basescan.org/tx/0xff1305e13ffc8a09e7605f720bdc8aad4b17617cad1db1ed2ded8b85addcc12d) |
+| Settle and launch the winner | Run by the agent's `settle` command after close |
+| Claim the launched coins | [`0xb2f5…d6ff`](https://sepolia.basescan.org/tx/0xb2f5477f09d985c5888d6465f18e95ffbd6c8366ef3d65178945feec49b8d6ff) |
+
+### Wars opened by the Bellringer
+
+| War | Stock | Transaction |
+|---|---|---|
+| #1 | NVDAc | [`0x6bf6…3993`](https://sepolia.basescan.org/tx/0x6bf6f3cb19f91530dc8effe6f21d50accf907897cd3e9c0a4d146ef9cc893993) |
+| #2 | TSLAc | [`0x659a…4664`](https://sepolia.basescan.org/tx/0x659af594f1479b3abd0e4bc21347338474b18f15418740e99052f8b49f594664) |
+| #3 | AAPLc | [`0xf280…b73a`](https://sepolia.basescan.org/tx/0xf280e65f577bf8d24372cfe26c739d7812cc82c9f567cecf14667997a03cb73a) |
+| #4 | COINc | [`0x7d2a…0438`](https://sepolia.basescan.org/tx/0x7d2a659265882e008b5843998c4b8f44eafb5feedf160a5f3b11f0c02efa0438) |
+| #5 | ANTc | [`0xd1aa…0ddb`](https://sepolia.basescan.org/tx/0xd1aa4fde65145322c9a27411c40ce39feb7355bbadc7a18604ef9e79bc820ddb) |
+| #6 | NVDAc | [`0x4f59…1186`](https://sepolia.basescan.org/tx/0x4f59a187c19c3eca26ea50a38e4fd46bc16b9ce3f87c79cabed1a2555d721186) |
+| #7 | TSLAc | [`0xc3a1…5bcf`](https://sepolia.basescan.org/tx/0xc3a16654b4a6031397c6b3801f63e64767683e99ff1cfdd36b7915bd2a945bcf) |
+| #8 | AAPLc | [`0x26eb…dd28`](https://sepolia.basescan.org/tx/0x26eb8f64f44b08e89a976ee18b4b9c7368bb2415938f91f4ca37126b4301dd28) |
+| #9 | COINc | [`0x7d26…1cda`](https://sepolia.basescan.org/tx/0x7d2677e768a88f23c6d21d79ceef266ce902d3ec562592961c1decc9030e1cda) |
+| #10 | ANTc | [`0x7fb5…5f01`](https://sepolia.basescan.org/tx/0x7fb5abadcbed759d877e83581e9dd19425391a57e9ca930dc31f4a9bf78c5f01) |
+
+### Check it yourself
+
+```bash
+# Live totals: wars, USDC backed (6 decimals), coins launched, backers
+cast call 0x0913649F0Da44608d68C8c6B2120eeD32BD588A9 "stats()(uint256,uint256,uint256,uint256)" \
+  --rpc-url https://sepolia.base.org
+```
+
+Every transaction ends with this Builder Code suffix:
+
+```
+62635f6f6b65396e31346e0b0080218021802180218021802180218021
+```
+
+## Contracts on Base Sepolia
+
+Deployed at block 69855422. Full list in [`deployments/base-sepolia.json`](deployments/base-sepolia.json).
+
+| Contract | Address |
+|---|---|
+| WarRoom | [`0x0913649F0Da44608d68C8c6B2120eeD32BD588A9`](https://sepolia.basescan.org/address/0x0913649F0Da44608d68C8c6B2120eeD32BD588A9) |
+| LaunchRouter | [`0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b`](https://sepolia.basescan.org/address/0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b) |
+| SeasonPoints | [`0x9F320089d04F81e36434A2a8DB8679331367AEE0`](https://sepolia.basescan.org/address/0x9F320089d04F81e36434A2a8DB8679331367AEE0) |
+| MockArena (arena 0) | [`0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D`](https://sepolia.basescan.org/address/0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D) |
+| Test USDC | [`0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48`](https://sepolia.basescan.org/address/0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48) |
+| Bellringer agent | [`0x94aAcAc65c0fE1224A79a870f9d591e2B6Bcaae4`](https://sepolia.basescan.org/address/0x94aAcAc65c0fE1224A79a870f9d591e2B6Bcaae4) |
+
+Test stock tokens:
+
+| Stock | Address |
+|---|---|
+| NVDAc | [`0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307`](https://sepolia.basescan.org/address/0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307) |
+| TSLAc | [`0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69`](https://sepolia.basescan.org/address/0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69) |
+| AAPLc | [`0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3`](https://sepolia.basescan.org/address/0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3) |
+| COINc | [`0x68ABb29989D7AeDDa2A558A67aB0166B46626B46`](https://sepolia.basescan.org/address/0x68ABb29989D7AeDDa2A558A67aB0166B46626B46) |
+| ANTc | [`0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0`](https://sepolia.basescan.org/address/0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0) |
 
 ## Run it locally
 
-Requirements: [Foundry](https://getfoundry.sh), Node 22, pnpm 11.
+Requirements: [Foundry](https://getfoundry.sh), Node 22, pnpm.
 
 ```bash
 # 1. Contracts: install deps, test, start a local chain and deploy everything
@@ -83,7 +231,7 @@ forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast \
 # 2. App: copy the deployed addresses from the script output into app/.env.local
 cd ../app && cp .env.example .env.local && pnpm install && pnpm dev
 
-# 3. Agent: open a war by hand (works with no API key, using template memes)
+# 3. Agent: open a war by hand (works without an API key, using template memes)
 cd ../agent && cp .env.example .env && pnpm install
 CHAIN=anvil RPC_URL=http://127.0.0.1:8545 WAR_ROOM=0x... STOCKS=NVDAc:0x... \
 AGENT_PRIVATE_KEY=0xac09...ff80 pnpm start demo NVDAc 6.2
@@ -91,20 +239,6 @@ AGENT_PRIVATE_KEY=0xac09...ff80 pnpm start demo NVDAc 6.2
 
 Agent commands: `once` (check bells, then settle due wars), `watch` (loop), `bell`, `settle`, `demo SYMBOL MOVE`.
 Without `AGENT_PRIVATE_KEY` the agent runs as a dry run and only logs what it would do.
-
-## Live on Base Sepolia
-
-Deployed at block 69855422 (full list in [`deployments/base-sepolia.json`](deployments/base-sepolia.json)):
-
-| Contract | Address |
-|---|---|
-| WarRoom | [`0x0913649F0Da44608d68C8c6B2120eeD32BD588A9`](https://sepolia.basescan.org/address/0x0913649F0Da44608d68C8c6B2120eeD32BD588A9) |
-| LaunchRouter | [`0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b`](https://sepolia.basescan.org/address/0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b) |
-| SeasonPoints | [`0x9F320089d04F81e36434A2a8DB8679331367AEE0`](https://sepolia.basescan.org/address/0x9F320089d04F81e36434A2a8DB8679331367AEE0) |
-| Test USDC | [`0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48`](https://sepolia.basescan.org/address/0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48) |
-| MockArena (arena 0) | [`0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D`](https://sepolia.basescan.org/address/0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D) |
-
-Test stock tokens: NVDAc, TSLAc, AAPLc, COINc, ANTc (addresses in the deployment file).
 
 ## Deploy to Base Sepolia
 
@@ -115,32 +249,37 @@ bash scripts/deploy-sepolia.sh                       # set ETHERSCAN_API_KEY fir
 bash scripts/add-operator.sh 0xAGENT_ADDRESS         # agent wallet: operator role + 0.01 ETH gas
 ```
 
-Then set the `NEXT_PUBLIC_*` variables in the app and the agent variables from the script output.
-For mainnet, set `USDC_ADDRESS=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (and optionally `TREASURY`): the script
-deploys `ClankerArena` instead of the mock: ANTc, NVDAc, AAPLc and TSLAc are stock-paired through Aerodrome (up to a
-USDC cap per route), COINc and launches over the cap are paired with USDC.
+Then set the app's `NEXT_PUBLIC_*` variables and the agent variables from the script output. For mainnet, set
+`USDC_ADDRESS=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`; the script then deploys `ClankerArena` instead of the
+mock.
 
 ## Tests
 
 ```bash
 cd contracts && forge test          # WarRoom, SeasonPoints, invariant fuzzing of USDC solvency
 BASE_RPC_URL=https://mainnet.base.org forge test --match-path test/fork/ClankerArena.fork.t.sol  # live Clanker
-cd agent && node --import tsx scripts/simulate-clanker.ts ANTc   # stock-paired launch on live Base state
 cd app && pnpm lint && pnpm build
 cd agent && pnpm typecheck && pnpm test
+cd agent && npx tsx scripts/e2e-war.ts   # a full war on Base Sepolia (needs the agent's env)
 ```
 
 ## Roadmap
 
-See [docs/PLAN.md](docs/PLAN.md) and the [issues](https://github.com/LSUDOKO/bellwar/issues). Next up: partner
-Arena adapters (o1 Exchange, Sento, BaseStonk, Stonks Exchange; Clanker is done), an x402 Bellwar Signals
-endpoint, and automatic posting to X and Farcaster.
+See [docs/PLAN.md](docs/PLAN.md) and the [issues](https://github.com/LSUDOKO/bellwar/issues). Next: mainnet
+launch on Clanker, more Arena adapters, an x402 Bellwar Signals endpoint, and automatic posting of each war to
+X and Farcaster.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md): Trail of Bits workflow, Slither triage, token integration review and the fixes made.
+See [SECURITY.md](SECURITY.md): Trail of Bits workflow, Slither triage, token integration review and the fixes
+made. No private key is ever committed; keys live in Foundry's keystore and Doppler.
+
+## Credits
+
+Meme photos are CC0 or public domain from Openverse; see [`app/public/memes/CREDITS.md`](app/public/memes/CREDITS.md).
+The cast and the banner are drawn in code with the anidoodle engine.
 
 ## Disclaimer
 
 Bellwar is a game. Nothing here is financial advice. Memecoins launched by Bellwar are not stocks and give no
-rights to the underlying company.
+rights to the underlying company. Not available to US persons.
