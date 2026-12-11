@@ -2,7 +2,13 @@ import type { Address } from "viem";
 import { detectBells, bellKey, bellText } from "./bells.ts";
 import { agentAddress, canLaunch, openWar, settleDue } from "./chain.ts";
 import { config } from "./config.ts";
-import { draftMemes } from "./memes.ts";
+import { draftMemes, type Meme } from "./memes.ts";
+import { pickImages } from "./images.ts";
+
+const withImages = (sym: string, memes: Meme[]) => {
+  const imgs = pickImages(sym, memes.length);
+  return memes.map((m, i) => ({ ...m, image: imgs[i] }));
+};
 import { listStocks, quote, ticker } from "./stocks.ts";
 import { loadState, saveState } from "./state.ts";
 
@@ -25,7 +31,9 @@ async function ring() {
   if (bells.length === 0) log(`[bell] no move ≥ ${config.bellThresholdPct}% on ${playable.length} playable stocks`);
 
   for (const b of bells) {
-    const { memes, source } = await draftMemes(b.text, b.quote.name);
+    const drafted = await draftMemes(b.text, b.quote.name);
+    const { source } = drafted;
+    const memes = withImages(b.quote.symbol, drafted.memes);
     log(`[bell] ${b.text} — ${memes.length} memes (${source}):`, memes.map((m) => `$${m.symbol}`).join(" "));
     if (config.dryRun) {
       log("[bell] dry run, not opening war");
@@ -43,7 +51,9 @@ async function demo(symbol: string, move: number) {
   const stock = config.stockMap[symbol];
   if (!stock) throw new Error(`${symbol} is not in STOCKS`);
   const text = bellText({ symbol, price: 100 * (1 + move / 100) }, move).replace(/ to \$[\d.]+$/, "");
-  const { memes, source } = await draftMemes(text, ticker(symbol));
+  const drafted = await draftMemes(text, ticker(symbol));
+  const { source } = drafted;
+  const memes = withImages(symbol, drafted.memes);
   log(`[demo] ${text} — memes (${source}):`, memes);
   if (config.dryRun) return log("[demo] dry run, not opening war");
   const { warId, hash } = await openWar(stock, text, memes, agentAddress()!);

@@ -26,7 +26,10 @@ const room = () => {
   return { address: config.warRoom, abi: warRoomAbi } as const;
 };
 
-export async function openWar(stock: Address, bell: string, memes: Meme[], creator: Address) {
+/** `uri` carries the meme's image link (when it has one) followed by its caption; the app splits them. */
+export const memeUri = (m: Meme) => (m.image ? `${m.image} ${m.caption}` : m.caption).slice(0, 256);
+
+export async function openWar(stock: Address, bell: string, memes: Meme[], creator: Address, minutes = config.warMinutes) {
   const w = wallet();
   const { request, result } = await publicClient.simulateContract({
     ...room(),
@@ -35,9 +38,9 @@ export async function openWar(stock: Address, bell: string, memes: Meme[], creat
     args: [
       stock,
       bell,
-      BigInt(config.warMinutes * 60),
+      BigInt(minutes * 60),
       config.arenaId,
-      memes.map((m) => ({ name: m.name, symbol: m.symbol, uri: m.caption, creator })),
+      memes.map((m) => ({ name: m.name, symbol: m.symbol, uri: memeUri(m), creator })),
     ],
   });
   const hash = await w.writeContract(request);

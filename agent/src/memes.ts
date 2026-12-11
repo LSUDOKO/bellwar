@@ -8,7 +8,7 @@ export const Meme = z.object({
   symbol: z.string().regex(/^[A-Z0-9]{1,10}$/),
   caption: z.string().min(1).max(140),
 });
-export type Meme = z.infer<typeof Meme>;
+export type Meme = z.infer<typeof Meme> & { image?: string };
 
 const Drafts = z.object({ memes: z.array(Meme).min(2).max(3) });
 
@@ -48,6 +48,6 @@ export function templateMemes(bell: string): Meme[] {
   return [
     { name: `${t} To The Moon`, symbol: `${t}MOON`.slice(0, 10), caption: up ? `${bell}. Wen lambo? Now lambo.` : `${bell}. Buy the dip, they said.` },
     { name: `${t} Bagholder`, symbol: `${t}BAG`.slice(0, 10), caption: up ? `Sold the day before ${bell}. Classic.` : `${bell}. Diamond hands, cardboard wallet.` },
-    { name: `${t} Bell Ringer`, symbol: `${t}BELL`.slice(0, 10), caption: `Somebody rang the bell: ${bell}. 🔔` },
+    { name: `${t} Bell Ringer`, symbol: `${t}BELL`.slice(0, 10), caption: `Somebody rang the bell: ${bell}.` },
   ];
 }
