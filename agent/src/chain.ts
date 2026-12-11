@@ -48,6 +48,15 @@ export async function openWar(stock: Address, bell: string, memes: Meme[], creat
   return { warId: result, hash };
 }
 
+/**
+ * Gas for settle(): the contract's launch budget plus headroom. The Base Sepolia WarRoom predates `launchGas()`,
+ * so a revert there falls back to a fixed 8M.
+ */
+export async function settleGas() {
+  const launch = await publicClient.readContract({ ...room(), functionName: "launchGas" }).catch(() => 5_000_000n);
+  return launch + 3_000_000n;
+}
+
 /** Settles every war that has closed but not been settled yet. Returns settled war ids. */
 export async function settleDue(): Promise<bigint[]> {
   const r = room();
@@ -67,7 +76,7 @@ export async function settleDue(): Promise<bigint[]> {
       await ensureClankerSalt(id, w);
       const wl = wallet();
       // Explicit limit: gas estimation would find the cheapest success, which is the refund path with a starved launch.
-      const gas = (await publicClient.readContract({ ...r, functionName: "launchGas" })) + 3_000_000n;
+      const gas = await settleGas();
       const hash = await wl.writeContract({ ...r, functionName: "settle", args: [id], account: wl.account, chain: config.chain, gas });
       await publicClient.waitForTransactionReceipt({ hash });
       settled.push(id);
