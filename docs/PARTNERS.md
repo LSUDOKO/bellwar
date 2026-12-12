@@ -11,7 +11,7 @@ Status labels used below:
   full launch with `eth_simulateV1` against current Base mainnet state, on the partner's real contracts. Nothing
   is sent. Base tokenized stocks are system contracts that Foundry forks cannot run, which is why these adapters are
   checked this way instead of with fork tests.
-- **Live on Base Sepolia**: deployed and used by the live app.
+- **Live on Base Sepolia**: deployed and registered on the live `LaunchRouter`.
 
 None of the partner launchpads below except Doppler (behind Feel.cash) has a Base Sepolia deployment, and the
 tokenized stocks exist only on Base mainnet. So the live testnet app launches through `MockArena`, and the partner
@@ -32,7 +32,7 @@ flowchart LR
   R --> C[ClankerArena]
   R --> O[O1Arena]
   R --> X[StonksArena]
-  R --> F[DopplerArena: Feel.cash]
+  R --> F[DopplerArena: Feel.cash, live on testnet]
   R --> S[SentoArena]
   R --> K[BankrArena]
   R --> H[HydropumpArena]
@@ -46,7 +46,7 @@ flowchart LR
 | [Clanker](https://www.clanker.world/) | $2,000; curated launch help, amplification, intros | [`ClankerArena.sol`](../contracts/src/arenas/ClankerArena.sol) launches the winning meme on Clanker v5 (factory [`0x572e…09A0`](https://basescan.org/address/0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0)), paired with the war's stock, and makes the first buy with the winners' USDC in the same transaction. The meme creator receives the coin's creator fees. | **Built, fork-tested** |
 | [o1 Exchange](https://launch.o1.exchange/) | $10,000; KOL reach East and West, featured on o1 Alpha, listing and investor intros | [`O1Arena.sol`](../contracts/src/arenas/O1Arena.sol) launches through o1's RWA B20 launchpad with `createLaunchAndBuy`, paired with the stock, and hands the creator fee rights to the meme creator. ([#17](https://github.com/LSUDOKO/bellwar/issues/17)) | **Built, simulated on mainnet** |
 | [Stonks Exchange](https://www.thestonks.exchange/) | $25,000; narrative incubation, trader group distribution, go-to-market intros | [`StonksArena.sol`](../contracts/src/arenas/StonksArena.sol), the FOMO Arena: the war's backers are the coin's first buyers, in the launch transaction, on a stock-quoted Stonks pool. ([#20](https://github.com/LSUDOKO/bellwar/issues/20)) | **Built, simulated on mainnet** |
-| [Feel.cash](https://feel.cash/launchpad?chain=base) | $10,000; custom launch support, concept and lore, KOL and trader access | [`DopplerArena.sol`](../contracts/src/arenas/DopplerArena.sol) launches on the Doppler stack Feel.cash runs on, with Feel's modules, fee hook and integrator address; the meme's image and name are the coin's metadata. ([#23](https://github.com/LSUDOKO/bellwar/issues/23)) | **Built, simulated on mainnet and Base Sepolia** |
+| [Feel.cash](https://feel.cash/launchpad?chain=base) | $10,000; custom launch support, concept and lore, KOL and trader access | [`DopplerArena.sol`](../contracts/src/arenas/DopplerArena.sol) launches on the Doppler stack Feel.cash runs on, with Feel's modules, fee hook and integrator address; the meme's image and name are the coin's metadata. ([#23](https://github.com/LSUDOKO/bellwar/issues/23)) | **Live on Base Sepolia (arena 1), simulated on mainnet** |
 | [Sento](https://sento.fun/) | $3,000; KOL and trader access, custom tokenomics, stock-based staking or a 20% creator fee share | [`SentoArena.sol`](../contracts/src/arenas/SentoArena.sol) creates the coin on Sento's launchpad with the meme creator as the creator-fee recipient, then buys on the bonding curve. ([#18](https://github.com/LSUDOKO/bellwar/issues/18)) | **Built, simulated on mainnet** |
 | [Bankr](https://bankr.bot/) | $1,000; 1:1 mentorship, customer intros, tokenomics and launch support | [`BankrArena.sol`](../contracts/src/arenas/BankrArena.sol) launches the winner on Bankr's own launch factory with the first buy in the same transaction, and the meme creator as fee recipient. Bankr users can back wars from their Bankr wallet, through the Bankr agent or Wallet API. ([#25](https://github.com/LSUDOKO/bellwar/issues/25)) | **Built, simulated on mainnet** |
 | [Hydropump by Hydrex](https://www.hydrex.fi/hydropump) | 75% creator share of trading fees, marketing and distribution | [`HydropumpArena.sol`](../contracts/src/arenas/HydropumpArena.sol) launches on Hydropump paired with the stock and sets the meme creator as `creatorRecipient`, so the 75% creator share goes to them. ([#24](https://github.com/LSUDOKO/bellwar/issues/24)) | **Built, simulated on mainnet** |
@@ -169,8 +169,9 @@ calls Doppler's Bundler, which creates the coin and makes the first buy in one t
   [`0xdddd…613a`](https://sepolia.basescan.org/address/0xdddddd67579b73fddff301db92fd4a01afd4613a)). The same adapter,
   configured with those modules, launches with Bellwar's test USDC (`--sepolia`). It is deployed there at
   [`0xc014…d00d`](https://sepolia.basescan.org/address/0xc014409132e701e2c364335e487120522b86d00d) with Doppler's
-  testnet modules and the USDC template ([`deploy-feel-arena.ts`](../agent/scripts/deploy-feel-arena.ts)); it goes
-  live for wars once `LaunchRouter.addArena` registers it.
+  testnet modules and the USDC template ([`deploy-feel-arena.ts`](../agent/scripts/deploy-feel-arena.ts)), and registered as **arena 1** on Bellwar's
+  [`LaunchRouter`](https://sepolia.basescan.org/address/0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b)
+  (`arenas(1)` returns the adapter, active). A war opened with `arenaId = 1` launches its winner on Doppler.
 - Honest limit: a direct Doppler launch is not an *official* Feel.cash launch. It is not listed on feel.cash and
   Feel does not settle creator fees for it. Feel's own API only launches WETH pairs with no first buy, which cannot
   carry a war's pot.
@@ -269,7 +270,8 @@ after the war.
 
 ### What is not proven yet
 
-- None of these adapters is deployed. Mainnet deployment waits for the hackathon owner's keys and multisig.
+- Only the Feel.cash adapter is deployed (Base Sepolia, arena 1). Mainnet deployment of the others waits for the
+  owner's keys and multisig.
 - The simulations prove the launch and who is set to receive fees. They do not simulate later trades, fee claims or
   dividend payouts.
 - Partner contracts are upgradeable by their owners, so a partner can change behaviour after this was checked.

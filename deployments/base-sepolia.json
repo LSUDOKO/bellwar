@@ -27,6 +27,7 @@
     "AMZNc": "0x2888183ED1dF18C0A954C88e927a51B46bE5F331"
   },
   "arenas": {
-    "0": "MockArena"
+    "0": "MockArena",
+    "1": "DopplerArena (Feel.cash)"
   }
 }
