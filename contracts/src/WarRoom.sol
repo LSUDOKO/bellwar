@@ -42,6 +42,10 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
     /// @notice Gas `settle` must have left before launching (see setLaunchGas).
     uint256 public constant NOT_READY_GRACE = 1 days;
     uint256 public constant MAX_LAUNCH_GAS = 15_000_000; // settle must still fit a 16.77M-gas transaction
+    /// @notice Per-arena gas floor for settle, when an arena needs more than `launchGas`.
+    mapping(uint256 arenaId => uint256) public arenaLaunchGas;
+    /// @notice USDC an arena sent back after a launch, owed to the winning meme's backers.
+    mapping(uint256 warId => uint256) public usdcReturned;
     uint256 public launchGas = 7_000_000; // worst Clanker launch measured: 4.6M (200k USDC into ANTc)
 
     struct MemeInput {
@@ -105,6 +109,7 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
     event Claimed(uint256 indexed warId, address indexed user, uint256 coins, uint256 refund);
     event ParamsUpdated(uint256 minBacking, uint256 submitStake);
     event LaunchGasUpdated(uint256 launchGas);
+    event ArenaLaunchGasUpdated(uint256 indexed arenaId, uint256 launchGas);
 
     error BadDuration();
     error BadMemeCount();
@@ -204,7 +209,9 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
             usdc.forceApprove(address(router), m.backed);
             // A launch can cost millions of gas. Without this floor a caller could pick a gas limit that starves
             // the launch but leaves enough for the refund path below, forcing a refund (63/64 rule).
-            if (gasleft() < launchGas) revert LowGas();
+            uint256 usdcBefore = usdc.balanceOf(address(this));
+            uint256 floor = arenaLaunchGas[w.arenaId];
+            if (gasleft() < (floor > launchGas ? floor : launchGas)) revert LowGas();
             try router.launch(
                 w.arenaId,
                 IArena.LaunchParams(m.name, m.symbol, m.uri, w.stock, m.creator),
@@ -216,6 +223,11 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
                 w.launched = true;
                 w.coin = coin;
                 w.coinsBought = coinsBought;
+                // Some arenas cannot spend the whole pot (a capped first buy, a curve that sells out) and send the
+                // rest back. It belongs to the winning meme's backers, pro rata, through claim.
+                uint256 spent = usdcBefore - usdc.balanceOf(address(this));
+                if (spent < m.backed) usdcReturned[warId] = m.backed - spent;
+                usdc.forceApprove(address(router), 0);
                 totalLaunched++;
                 points.award(m.creator, 100, R_CREATOR);
             } catch (bytes memory reason) {
@@ -269,6 +281,7 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
         uint256 winnerBacked = _memes[warId][w.winner].backed;
         coins = winnerBacked == 0 ? 0 : w.coinsBought * onWinner / winnerBacked;
         refund = total - onWinner;
+        if (winnerBacked != 0) refund += usdcReturned[warId] * onWinner / winnerBacked;
     }
 
     function warCount() external view returns (uint256) {
@@ -309,6 +322,14 @@ contract WarRoom is AccessControl, Pausable, ReentrancyGuard {
         minBacking = minBacking_;
         submitStake = submitStake_;
         emit ParamsUpdated(minBacking_, submitStake_);
+    }
+
+    /// @notice A higher gas floor for one arena (Hydropump's launch alone costs about 12M). The global floor still
+    ///         applies when this is lower.
+    function setArenaLaunchGas(uint256 arenaId, uint256 gas_) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        if (gas_ > MAX_LAUNCH_GAS) revert BadParam();
+        arenaLaunchGas[arenaId] = gas_;
+        emit ArenaLaunchGasUpdated(arenaId, gas_);
     }
 
     /// @notice Minimum gas left before a launch. Set from the measured cost of the slowest arena plus a margin.

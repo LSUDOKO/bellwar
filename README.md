@@ -145,19 +145,23 @@ settles, `WarRoom` hands the winners' USDC to the Arena chosen by
 [`LaunchRouter`](contracts/src/LaunchRouter.sol), the Arena launches the coin, and the coins come back to the
 backers. A new launchpad is one adapter plus `LaunchRouter.addArena`.
 
-| Launchpad | What the partner offers | How Bellwar uses it | Status |
-|---|---|---|---|
-| [Clanker](https://www.clanker.world/) | $2,000, launch help, amplification | [`ClankerArena.sol`](contracts/src/arenas/ClankerArena.sol) launches the winner on Clanker v5, paired with the stock, first buy in the same transaction; the meme creator earns the fees. Fork-tested on Base mainnet. | **Built** |
-| [o1 Exchange](https://launch.o1.exchange/) | $10,000, KOL reach, o1 Alpha feature | o1 Arena adapter ([#17](https://github.com/LSUDOKO/bellwar/issues/17)) | Planned |
-| [Stonks Exchange](https://www.thestonks.exchange/) | $25,000, narrative incubation, trader groups | FOMO Arena: airdrop to the war's top backers ([#20](https://github.com/LSUDOKO/bellwar/issues/20)) | Planned |
-| [Feel.cash](https://feel.cash/launchpad?chain=base) | $10,000, launch support, concept and lore | Feel.cash adapter; the war's memes become the coin's lore ([#23](https://github.com/LSUDOKO/bellwar/issues/23)) | Planned |
-| [Sento](https://sento.fun/) | $3,000, KOL access, 20% creator fee share | Sento partner API adapter ([#18](https://github.com/LSUDOKO/bellwar/issues/18)) | Planned |
-| [Bankr](https://bankr.bot/) | $1,000, mentorship, launch support | Open and back wars from Bankr, launch through it ([#25](https://github.com/LSUDOKO/bellwar/issues/25)) | Planned |
-| [Hydropump by Hydrex](https://www.hydrex.fi/hydropump) | 75% creator share of trading fees | Hydropump adapter, creator share to the meme creator ([#24](https://github.com/LSUDOKO/bellwar/issues/24)) | Planned |
-| [BaseStonk](https://basestonk.io/) | No listing fee, creator fee sharing, agent API | Dividend Arena: the coin pays holders in the stock ([#19](https://github.com/LSUDOKO/bellwar/issues/19)) | Planned |
+| Launchpad | What the partner offers | How Bellwar uses it | Proof | Status |
+|---|---|---|---|---|
+| [Clanker](https://www.clanker.world/) | $2,000, launch help, amplification | [`ClankerArena.sol`](contracts/src/arenas/ClankerArena.sol) launches the winner on Clanker v5, paired with the stock, first buy in the same transaction; the meme creator earns the fees. | Fork test on Base mainnet | **Built** |
+| [o1 Exchange](https://launch.o1.exchange/) | $10,000, KOL reach, o1 Alpha feature | [`O1Arena.sol`](contracts/src/arenas/O1Arena.sol): `createLaunchAndBuy` on o1's RWA B20 launchpad, paired with the stock; creator fee rights handed to the meme creator ([#17](https://github.com/LSUDOKO/bellwar/issues/17)) | [ANTc launch: 2.0M gas, 87.3M coins, creator set](docs/PARTNERS.md#o1-exchange-o1arena) | **Built, simulated on mainnet** |
+| [Stonks Exchange](https://www.thestonks.exchange/) | $25,000, narrative incubation, trader groups | [`StonksArena.sol`](contracts/src/arenas/StonksArena.sol), the FOMO Arena: the war's backers are the coin's first buyers on a stock-quoted Stonks pool ([#20](https://github.com/LSUDOKO/bellwar/issues/20)) | [ANTc launch: 2.4M gas, 88.9M coins](docs/PARTNERS.md#stonks-exchange-stonksarena-fomo-arena) | **Built, simulated on mainnet** |
+| [Feel.cash](https://feel.cash/launchpad?chain=base) | $10,000, launch support, concept and lore | [`DopplerArena.sol`](contracts/src/arenas/DopplerArena.sol) launches on the Doppler stack Feel runs on, with Feel's modules, fee hook and integrator; fees to the meme creator ([#23](https://github.com/LSUDOKO/bellwar/issues/23)) | [Mainnet and Base Sepolia launches: 3.2M gas](docs/PARTNERS.md#feelcash-dopplerarena) | **Built, simulated on mainnet and Base Sepolia** |
+| [Sento](https://sento.fun/) | $3,000, KOL access, 20% creator fee share | [`SentoArena.sol`](contracts/src/arenas/SentoArena.sol): `createToken` with the meme creator as fee recipient, then a curve buy straight to WarRoom; wars too small to graduate the coin are refunded ([#18](https://github.com/LSUDOKO/bellwar/issues/18)) | [20,000 USDC launch: whole curve bought, coin graduated](docs/PARTNERS.md#sento-sentoarena) | **Built, simulated on mainnet** |
+| [Bankr](https://bankr.bot/) | $1,000, mentorship, launch support | [`BankrArena.sol`](contracts/src/arenas/BankrArena.sol) launches on Bankr's own factory with the first buy; Bankr wallets back wars through the Bankr agent or Wallet API ([#25](https://github.com/LSUDOKO/bellwar/issues/25)) | [USDC launch: 7.6M gas, creator in Bankr's fee ledger](docs/PARTNERS.md#bankr-bankrarena-and-backing-wars-from-bankr) | **Built, simulated on mainnet** |
+| [Hydropump by Hydrex](https://www.hydrex.fi/hydropump) | 75% creator share of trading fees | [`HydropumpArena.sol`](contracts/src/arenas/HydropumpArena.sol) launches paired with the stock and sets the meme creator as `creatorRecipient` for the 75% share ([#24](https://github.com/LSUDOKO/bellwar/issues/24)) | [NVDAc launch: 685M coins, creatorRecipient = creator](docs/PARTNERS.md#hydropump-by-hydrex-hydropumparena) | **Built, simulated on mainnet** |
+| [BaseStonk](https://basestonk.io/) | No listing fee, creator fee sharing, agent API | [`BaseStonkArena.sol`](contracts/src/arenas/BaseStonkArena.sol), the Dividend Arena: part of the coin's tax pays holders in the war's stock ([#19](https://github.com/LSUDOKO/bellwar/issues/19)) | [ANTc launch: reward token read back = ANTc](docs/PARTNERS.md#basestonk-basestonkarena-dividend-arena) | **Built, simulated on mainnet** |
 
-The testnet uses `MockArena`, because Clanker and the tokenized stocks exist only on Base mainnet. Details,
-routes and how the Clanker launch is tested: [docs/PARTNERS.md](docs/PARTNERS.md).
+"Simulated on mainnet" means the adapter's script in [`agent/scripts/`](agent/scripts/) deploys it and runs a full
+launch with `eth_simulateV1` against current Base mainnet state, on the partner's real contracts, and reads back the
+coins and the fee recipient. Nothing is sent. The partner launchpads (apart from Doppler) and the tokenized stocks
+exist only on Base mainnet, so the live testnet app launches through `MockArena`; the adapters are not deployed yet.
+
+How each adapter works, the partner contracts it calls, and every simulation result: [docs/PARTNERS.md](docs/PARTNERS.md).
 
 ## Judging criteria and how Bellwar meets them
 

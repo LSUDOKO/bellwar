@@ -8,6 +8,32 @@ import {BaseTest} from "./Base.t.sol";
 import {WarRoom} from "../src/WarRoom.sol";
 import {MockArena} from "../src/arenas/MockArena.sol";
 import {IArena} from "../src/interfaces/IArena.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+
+/// Spends half of the pot and sends the rest back, like a capped first buy.
+contract HalfSpendArena is IArena {
+    IERC20 immutable usdc;
+    MockArena public inner;
+
+    constructor(IERC20 usdc_) {
+        usdc = usdc_;
+        inner = new MockArena(usdc_, address(this), "Inner");
+    }
+
+    function launch(LaunchParams calldata p, uint256 usdcAmount, address recipient)
+        external
+        returns (address coin, uint256 coinsBought)
+    {
+        usdc.transfer(address(inner), usdcAmount / 2);
+        (coin, coinsBought) = inner.launch(p, usdcAmount / 2, recipient);
+        usdc.transfer(recipient, usdcAmount - usdcAmount / 2);
+    }
+
+    function arenaName() external pure returns (string memory) {
+        return "Half";
+    }
+}
+import {IArena} from "../src/interfaces/IArena.sol";
 
 contract WarRoomTest is BaseTest {
     function test_createWar_storesWarAndMemes() public {
@@ -264,6 +290,51 @@ contract WarRoomTest is BaseTest {
         vm.expectRevert(WarRoom.LowGas.selector);
         room.settle{gas: 1_000_000}(id);
         assertFalse(room.getWar(id).settled);
+    }
+
+    function test_settle_arenaGasFloorApplies() public {
+        uint256 id = _openWar();
+        _back(alice, id, 0, 10e6);
+        vm.warp(block.timestamp + 1 hours);
+        vm.prank(admin);
+        room.setArenaLaunchGas(0, 12_000_000);
+        vm.expectRevert(WarRoom.LowGas.selector);
+        room.settle{gas: 9_000_000}(id); // enough for the global floor, not for this arena's
+        room.settle{gas: 14_000_000}(id);
+        assertTrue(room.getWar(id).settled);
+    }
+
+    function test_setArenaLaunchGas_bounds() public {
+        vm.prank(alice);
+        vm.expectRevert();
+        room.setArenaLaunchGas(0, 1);
+        vm.prank(admin);
+        vm.expectRevert(WarRoom.BadParam.selector);
+        room.setArenaLaunchGas(0, 15_000_001);
+    }
+
+    function test_claim_returnsUnspentUsdcToWinners() public {
+        HalfSpendArena half = new HalfSpendArena(usdc);
+        vm.prank(admin);
+        router.addArena(half);
+        vm.prank(agent);
+        uint256 id = room.createWar(address(nvda), "half", 1 hours, 1, _candidates());
+        _back(alice, id, 0, 30e6);
+        _back(bob, id, 0, 10e6);
+        _back(carol, id, 1, 5e6);
+        vm.warp(block.timestamp + 1 hours);
+        room.settle(id);
+        assertEq(room.usdcReturned(id), 20e6);
+        (, uint256 aliceRefund) = room.claimable(id, alice);
+        (, uint256 bobRefund) = room.claimable(id, bob);
+        (, uint256 carolRefund) = room.claimable(id, carol);
+        assertEq(aliceRefund, 15e6);
+        assertEq(bobRefund, 5e6);
+        assertEq(carolRefund, 5e6);
+        uint256 before = usdc.balanceOf(alice);
+        vm.prank(alice);
+        room.claim(id);
+        assertEq(usdc.balanceOf(alice) - before, 15e6);
     }
 
     function test_setLaunchGas_onlyAdmin() public {
