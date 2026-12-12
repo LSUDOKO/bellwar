@@ -6,7 +6,7 @@ import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { mockUsdcAbi, warRoomAbi } from "@/lib/abi";
 import { addresses, explorer } from "@/lib/env";
 import { compact, memeCaption, memeImage, short, timeLeft, usd } from "@/lib/format";
-import { stockSymbol, useWar, type Meme } from "@/lib/wars";
+import { parseWarKey, stockSymbol, useWar, type Meme } from "@/lib/wars";
 import { useBellwarTx, type Call } from "@/hooks/useBellwarTx";
 import { useNow } from "@/hooks/useNow";
 import { WarStatus } from "@/components/WarCard";
@@ -19,10 +19,12 @@ const useRoom = () => {
   return { address, abi: warRoomAbi } as const;
 };
 
-export function WarRoomView({ room: roomAddress, id }: { room: `0x${string}`; id: bigint }) {
+export function WarRoomView({ warKey }: { warKey: string }) {
+  const ref = parseWarKey(warKey);
+  if (!ref) return <p className="text-mute">Unknown war.</p>;
   return (
-    <RoomCtx.Provider value={roomAddress}>
-      <WarRoomBody id={id} />
+    <RoomCtx.Provider value={ref.room}>
+      <WarRoomBody id={ref.id} />
     </RoomCtx.Provider>
   );
 }
