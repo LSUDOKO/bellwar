@@ -2,7 +2,7 @@
 import { useReadContract } from "wagmi";
 import { StatsStrip } from "@/components/StatsStrip";
 import { launchRouterAbi, seasonPointsAbi } from "@/lib/abi";
-import { addresses, builderCode, chain, explorer } from "@/lib/env";
+import { addresses, builderCode, chain, explorer, stocks } from "@/lib/env";
 import { short } from "@/lib/format";
 
 export default function Stats() {
@@ -44,6 +44,20 @@ export default function Stats() {
           </li>
         </ul>
       </div>
+      {stocks.length > 0 && (
+        <div className="card p-5">
+          <h2 className="text-2xl">Stocks in play</h2>
+          <p className="mt-1 text-mute">Wars open on these tokenized stocks when the Bellringer sees a big move.</p>
+          <ul className="mt-3 grid gap-2 font-mono text-sm sm:grid-cols-2">
+            {stocks.map((s) => (
+              <li key={s.address} className="flex justify-between gap-3">
+                <span>{s.symbol}</span>
+                <a className="hover:underline" href={`${explorer}/address/${s.address}`} target="_blank" rel="noreferrer">{short(s.address)} ↗</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

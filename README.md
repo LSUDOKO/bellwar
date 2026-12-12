@@ -122,14 +122,21 @@ launches **paired with that stock**.
 | Stock | Company | Base mainnet token | Chainlink NAV feed | Base Sepolia test token |
 |---|---|---|---|---|
 | NVDAc | NVIDIA | [`0xb200…108C`](https://basescan.org/token/0xb20000000000000000000078ee7ce2fE4908108C) | [`0x0468…8513`](https://basescan.org/address/0x04689a41629776563E6822F76f2e57D148d28513) | [`0xb492…B307`](https://sepolia.basescan.org/address/0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307) |
-| TSLAc | Tesla | [`0xb200…cD0`](https://basescan.org/token/0xb2000000000000000000001e800a7f5189430cD0) | [`0xFaf8…DCb4`](https://basescan.org/address/0xFaf869185383a24F8cb00e27BdA6b63B9905DCb4) | [`0x3aDd…Ec69`](https://sepolia.basescan.org/address/0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69) |
-| AAPLc | Apple | [`0xb200…d1fb`](https://basescan.org/token/0xb200000000000000000000C2e324d24d7eEcd1fb) | [`0x787f…F988`](https://basescan.org/address/0x787f13dEa48Db0897CbCDD985de77809D837F988) | [`0xE7d7…Eff3`](https://sepolia.basescan.org/address/0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3) |
-| COINc | Coinbase | [`0xb200…ecfb`](https://basescan.org/token/0xb200000000000000000000c85a31389D71F3ecfb) | none published | [`0x68AB…6B46`](https://sepolia.basescan.org/address/0x68ABb29989D7AeDDa2A558A67aB0166B46626B46) |
+| AAPLc | Apple | [`0xb200…d1fb`](https://basescan.org/token/0xb200000000000000000000C2e324d24d7eEcd1fb) | [`0x787f…F988`](https://basescan.org/address/0x787f13dEa48Db0897CbCDD985de77809D837F988) | [`0xE7d7…eFf3`](https://sepolia.basescan.org/address/0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3) |
+| METAc | Meta | [`0xb200…707C`](https://basescan.org/token/0xb2000000000000000000008bC8786B856E61707C) | [`0x6526…b27D`](https://basescan.org/address/0x6526aE6797A76123638b863AeE4dD27Ba4E4b27D) | [`0xc5f5…C0E7`](https://sepolia.basescan.org/address/0xc5f576Aa12B9c5E51446D3bb8dA794F4E3E7C0E7) |
+| GOOGLc | Alphabet | [`0xb200…58B7`](https://basescan.org/token/0xb2000000000000000000002D0BA3164cc74f58B7) | [`0x5bF4…34F2`](https://basescan.org/address/0x5bF49E0ffA937CE2FfF033c739aD7C634c4D34F2) | [`0x518d…15A5`](https://sepolia.basescan.org/address/0x518d516A6b8478B56878b11BD5b8f18a57f315A5) |
+| AMZNc | Amazon | [`0xb200…C2E8`](https://basescan.org/token/0xb200000000000000000000d9192b6B456483C2E8) | [`0x06A8…B295`](https://basescan.org/address/0x06A8E4b3aBB3B7543d8396FB2B763d22820cB295) | [`0x2888…F331`](https://sepolia.basescan.org/address/0x2888183ED1dF18C0A954C88e927a51B46bE5F331) |
+| TSLAc | Tesla | [`0xb200…0cD0`](https://basescan.org/token/0xb2000000000000000000001e800a7f5189430cD0) | [`0xFaf8…DCb4`](https://basescan.org/address/0xFaf869185383a24F8cb00e27BdA6b63B9905DCb4) | [`0x3aDd…Ec69`](https://sepolia.basescan.org/address/0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69) |
+| MSFTc | Microsoft | [`0xB200…872B`](https://basescan.org/token/0xB200000000000000000000Ab99cFa739E253872B) | [`0xeB10…b18c`](https://basescan.org/address/0xeB10A6c9aa7E537aEd766C08c35Dae35B321b18c) | [`0xF849…c27a`](https://sepolia.basescan.org/address/0xF849dfC36dcF4d78B3bdA17543682Ec5576Ac27a) |
+| SPCXc | SpaceX | [`0xb200…CBd5`](https://basescan.org/token/0xb2000000000000000000007b9fcbd005511aCBd5) | [`0x6A63…Fa68`](https://basescan.org/address/0x6A634B235903C4ad6376892180d6fF8612e3Fa68) | [`0x14B5…d811`](https://sepolia.basescan.org/address/0x14B524F032443bA73eDdAa75c96135EB155Dd811) |
+| SNDKc | Sandisk | [`0xb200…10c5`](https://basescan.org/token/0xb200000000000000000000397293Cb8cda9a10c5) | [`0x388b…a2eA`](https://basescan.org/address/0x388b0dC46C0Fb05A74BeE0994fa5b02c6Fcca2eA) | [`0xa1d5…B659`](https://sepolia.basescan.org/address/0xa1d5CC8D2AC4e2a8720a63a77A0cAAcA01d6B659) |
+| MSTRc | Strategy | [`0xb200…883d`](https://basescan.org/token/0xb2000000000000000000004884b426556b92883d) | [`0xB3cE…202a`](https://basescan.org/address/0xB3cE282CD188b35DA0E38D8Bc7d58e33173D202a) | [`0xe62b…F76e`](https://sepolia.basescan.org/address/0xe62b15efeC8f35e8dd2c6E9AD87845c06D4fF76e) |
+| COINc | Coinbase | [`0xb200…ecfb`](https://basescan.org/token/0xb200000000000000000000c85a31389D71F3ecfb) | [`0x408e…8aa7`](https://basescan.org/address/0x408e44f504A7371a345F03a73dDC96A4b48e8aa7) | [`0x68AB…6B46`](https://sepolia.basescan.org/address/0x68ABb29989D7AeDDa2A558A67aB0166B46626B46) |
 | ANTc | Anthropic | [`0xb200…Ba28`](https://basescan.org/token/0xb20000000000000000000016e38FD364d271Ba28) | [`0xeEDc…60dA`](https://basescan.org/address/0xeEDc7412E991a3F2BD693eb2aC7fB0F27d4660dA) | [`0x00a7…ebF0`](https://sepolia.basescan.org/address/0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0) |
 
-On Base mainnet, ANTc, NVDAc, AAPLc and TSLAc launch **stock-paired** through Aerodrome pools, and COINc pairs
-with USDC. The agent also watches the nine other stocks that have a NAV feed (AMZNc, CRCLc, GOOGLc, INTCc, METAc,
-MSFTc, MSTRc, SNDKc, SPCXc). Full table with every pool and feed: [docs/PARTNERS.md](docs/PARTNERS.md#coinbase-tokenized-stocks).
+All 12 have a test token on Base Sepolia, so the agent can open a war on any of them and the app shows them on the
+[stats page](https://bellwar.adoranto737.workers.dev/stats). On Base mainnet, ANTc, NVDAc, AAPLc and TSLAc launch
+**stock-paired** through Aerodrome pools; the others pair with USDC until a route is added. Full table with every pool and feed: [docs/PARTNERS.md](docs/PARTNERS.md#coinbase-tokenized-stocks).
 
 ## Launchpad partners (Meme and Community Economies track)
 
@@ -249,13 +256,20 @@ Deployed at block 69855422. Full list in [`deployments/base-sepolia.json`](deplo
 | Test USDC | [`0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48`](https://sepolia.basescan.org/address/0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48) |
 | Bellringer agent | [`0x94aAcAc65c0fE1224A79a870f9d591e2B6Bcaae4`](https://sepolia.basescan.org/address/0x94aAcAc65c0fE1224A79a870f9d591e2B6Bcaae4) |
 
-Test stock tokens:
+Test stock tokens (12, each seeded with the real stock's Chainlink price):
 
 | Stock | Address |
 |---|---|
 | NVDAc | [`0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307`](https://sepolia.basescan.org/address/0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307) |
-| TSLAc | [`0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69`](https://sepolia.basescan.org/address/0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69) |
 | AAPLc | [`0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3`](https://sepolia.basescan.org/address/0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3) |
+| METAc | [`0xc5f576Aa12B9c5E51446D3bb8dA794F4E3E7C0E7`](https://sepolia.basescan.org/address/0xc5f576Aa12B9c5E51446D3bb8dA794F4E3E7C0E7) |
+| GOOGLc | [`0x518d516A6b8478B56878b11BD5b8f18a57f315A5`](https://sepolia.basescan.org/address/0x518d516A6b8478B56878b11BD5b8f18a57f315A5) |
+| AMZNc | [`0x2888183ED1dF18C0A954C88e927a51B46bE5F331`](https://sepolia.basescan.org/address/0x2888183ED1dF18C0A954C88e927a51B46bE5F331) |
+| TSLAc | [`0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69`](https://sepolia.basescan.org/address/0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69) |
+| MSFTc | [`0xF849dfC36dcF4d78B3bdA17543682Ec5576Ac27a`](https://sepolia.basescan.org/address/0xF849dfC36dcF4d78B3bdA17543682Ec5576Ac27a) |
+| SPCXc | [`0x14B524F032443bA73eDdAa75c96135EB155Dd811`](https://sepolia.basescan.org/address/0x14B524F032443bA73eDdAa75c96135EB155Dd811) |
+| SNDKc | [`0xa1d5CC8D2AC4e2a8720a63a77A0cAAcA01d6B659`](https://sepolia.basescan.org/address/0xa1d5CC8D2AC4e2a8720a63a77A0cAAcA01d6B659) |
+| MSTRc | [`0xe62b15efeC8f35e8dd2c6E9AD87845c06D4fF76e`](https://sepolia.basescan.org/address/0xe62b15efeC8f35e8dd2c6E9AD87845c06D4fF76e) |
 | COINc | [`0x68ABb29989D7AeDDa2A558A67aB0166B46626B46`](https://sepolia.basescan.org/address/0x68ABb29989D7AeDDa2A558A67aB0166B46626B46) |
 | ANTc | [`0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0`](https://sepolia.basescan.org/address/0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0) |
 

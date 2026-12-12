@@ -18,8 +18,25 @@ export const addresses = {
   usdc: addr(process.env.NEXT_PUBLIC_USDC),
 };
 
-/** Tokenized stocks the app knows about: "SYMBOL:0xaddr,SYMBOL:0xaddr". */
-export const stocks: { symbol: string; address: Address }[] = (process.env.NEXT_PUBLIC_STOCKS ?? "")
+/** Test stock tokens on Base Sepolia (mirror of deployments/base-sepolia.json; the app build cannot read files
+ *  outside app/). */
+const SEPOLIA_STOCKS: Record<string, string> = {
+  NVDAc: "0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307",
+  TSLAc: "0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69",
+  AAPLc: "0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3",
+  COINc: "0x68ABb29989D7AeDDa2A558A67aB0166B46626B46",
+  ANTc: "0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0",
+  GOOGLc: "0x518d516A6b8478B56878b11BD5b8f18a57f315A5",
+  SNDKc: "0xa1d5CC8D2AC4e2a8720a63a77A0cAAcA01d6B659",
+  MSTRc: "0xe62b15efeC8f35e8dd2c6E9AD87845c06D4fF76e",
+  SPCXc: "0x14B524F032443bA73eDdAa75c96135EB155Dd811",
+  METAc: "0xc5f576Aa12B9c5E51446D3bb8dA794F4E3E7C0E7",
+  MSFTc: "0xF849dfC36dcF4d78B3bdA17543682Ec5576Ac27a",
+  AMZNc: "0x2888183ED1dF18C0A954C88e927a51B46bE5F331",
+};
+
+/** Tokenized stocks the app knows about: NEXT_PUBLIC_STOCKS ("SYMBOL:0xaddr,...") plus, on testnet, the list above. */
+const envStocks = (process.env.NEXT_PUBLIC_STOCKS ?? "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean)
@@ -27,6 +44,12 @@ export const stocks: { symbol: string; address: Address }[] = (process.env.NEXT_
     const [symbol, address] = s.split(":");
     return { symbol, address: addr(address) };
   });
+const deployedStocks = chain.id === baseSepolia.id
+  ? Object.entries(SEPOLIA_STOCKS).map(([symbol, address]) => ({ symbol, address: addr(address) }))
+  : [];
+export const stocks: { symbol: string; address: Address }[] = [...envStocks, ...deployedStocks].filter(
+  (s, i, all) => all.findIndex((t) => t.address.toLowerCase() === s.address.toLowerCase()) === i,
+);
 
 export const builderCode = process.env.NEXT_PUBLIC_BUILDER_CODE || "bc_oke9n14n";
 export const paymasterUrl = process.env.NEXT_PUBLIC_PAYMASTER_URL ?? "";
