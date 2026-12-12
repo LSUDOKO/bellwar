@@ -59,7 +59,7 @@ export default function Home() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((w) => (
-              <WarCard key={w.id.toString()} {...w} now={now} />
+              <WarCard key={w.key} warKey={w.key} war={w.war} memes={w.memes} now={now} />
             ))}
           </div>
         )}

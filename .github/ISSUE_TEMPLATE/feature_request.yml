@@ -1,0 +1,15 @@
+name: Feature or launchpad request
+description: A new feature, or a launchpad Bellwar should launch winners on
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: input
+    id: launchpad
+    attributes:
+      label: Launchpad (if any)
+      description: Name and link to its contracts or docs.

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { parseWarKey } from "@/lib/wars";
 import { WarRoomView } from "./WarRoomView";
 
 export default function WarPage({ params }: { params: Promise<{ id: string }> }) {
@@ -11,6 +12,7 @@ export default function WarPage({ params }: { params: Promise<{ id: string }> })
 
 async function War({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^\d+$/.test(id)) return <p className="text-mute">Unknown war.</p>;
-  return <WarRoomView id={BigInt(id)} />;
+  const ref = parseWarKey(id);
+  if (!ref) return <p className="text-mute">Unknown war.</p>;
+  return <WarRoomView room={ref.room} id={ref.id} />;
 }

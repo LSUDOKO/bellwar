@@ -1,0 +1,23 @@
+name: Bug report
+description: Something in the app, agent or contracts does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: tx
+    attributes:
+      label: Transaction or war
+      description: A transaction hash or war link, if there is one.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options: [App, Agent, Contracts, Docs]
+    validations:
+      required: true

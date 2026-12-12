@@ -120,6 +120,25 @@ export const warRoomAbi = [
   },
   {
     "type": "function",
+    "name": "arenaLaunchGas",
+    "inputs": [
+      {
+        "name": "arenaId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "back",
     "inputs": [
       {
@@ -648,6 +667,24 @@ export const warRoomAbi = [
   },
   {
     "type": "function",
+    "name": "setArenaLaunchGas",
+    "inputs": [
+      {
+        "name": "arenaId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "gas_",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "setLaunchGas",
     "inputs": [
       {
@@ -845,6 +882,25 @@ export const warRoomAbi = [
   },
   {
     "type": "function",
+    "name": "usdcReturned",
+    "inputs": [
+      {
+        "name": "warId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "userTotal",
     "inputs": [
       {
@@ -879,6 +935,25 @@ export const warRoomAbi = [
       }
     ],
     "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "ArenaLaunchGasUpdated",
+    "inputs": [
+      {
+        "name": "arenaId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "launchGas",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
   },
   {
     "type": "event",

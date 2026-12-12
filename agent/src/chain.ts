@@ -21,9 +21,9 @@ function wallet() {
   });
 }
 
-const room = () => {
-  if (!config.warRoom) throw new Error("WAR_ROOM is not set");
-  return { address: config.warRoom, abi: warRoomAbi } as const;
+const room = (address = config.warRoom) => {
+  if (!address) throw new Error("WAR_ROOM is not set");
+  return { address, abi: warRoomAbi } as const;
 };
 
 /** `uri` carries the meme's image link (when it has one) followed by its caption; the app splits them. */
@@ -52,14 +52,26 @@ export async function openWar(stock: Address, bell: string, memes: Meme[], creat
  * Gas for settle(): the contract's launch budget plus headroom. The Base Sepolia WarRoom predates `launchGas()`,
  * so a revert there falls back to a fixed 8M.
  */
-export async function settleGas() {
-  const launch = await publicClient.readContract({ ...room(), functionName: "launchGas" }).catch(() => 5_000_000n);
-  return launch + 3_000_000n;
+export async function settleGas(address = config.warRoom, arenaId = 0) {
+  const r = room(address);
+  const launch = await publicClient.readContract({ ...r, functionName: "launchGas" }).catch(() => 5_000_000n);
+  const floor = await publicClient.readContract({ ...r, functionName: "arenaLaunchGas", args: [BigInt(arenaId)] }).catch(() => 0n);
+  return (floor > launch ? floor : launch) + 3_000_000n;
 }
 
-/** Settles every war that has closed but not been settled yet. Returns settled war ids. */
-export async function settleDue(): Promise<bigint[]> {
-  const r = room();
+/** Settles every closed, unsettled war in the live WarRoom and in any legacy ones. Returns "room:id" labels. */
+export async function settleDue(): Promise<string[]> {
+  const out: string[] = [];
+  for (const address of [config.warRoom, ...config.legacyWarRooms]) {
+    if (!address) continue;
+    const ids = await settleRoom(address);
+    out.push(...ids.map((id) => (address === config.warRoom ? `${id}` : `v1:${id}`)));
+  }
+  return out;
+}
+
+async function settleRoom(address: Address): Promise<bigint[]> {
+  const r = room(address);
   const count = await publicClient.readContract({ ...r, functionName: "warCount" });
   // Chain time, not wall time: settle() checks block.timestamp.
   const now = (await publicClient.getBlock()).timestamp;
@@ -73,10 +85,10 @@ export async function settleDue(): Promise<bigint[]> {
       continue;
     }
     try {
-      await ensureClankerSalt(id, w);
+      await ensureClankerSalt(id, w, address);
       const wl = wallet();
       // Explicit limit: gas estimation would find the cheapest success, which is the refund path with a starved launch.
-      const gas = await settleGas();
+      const gas = await settleGas(address, w.arenaId);
       const hash = await wl.writeContract({ ...r, functionName: "settle", args: [id], account: wl.account, chain: config.chain, gas });
       await publicClient.waitForTransactionReceipt({ hash });
       settled.push(id);
@@ -94,14 +106,14 @@ export const agentAddress = () => (config.privateKey ? privateKeyToAccount(confi
  * Clanker needs every token address to end in 0xcccc, so the winner's salt is mined here and registered on the
  * arena before settling (anyone may register; the arena checks it). Skipped for other arenas and unbacked wars.
  */
-async function ensureClankerSalt(id: bigint, w: { arenaId: number; stock: Address; totalBacked: bigint }) {
+async function ensureClankerSalt(id: bigint, w: { arenaId: number; stock: Address; totalBacked: bigint }, address: Address) {
   if (w.totalBacked === 0n) return;
-  const router = await publicClient.readContract({ ...room(), functionName: "router" });
+  const router = await publicClient.readContract({ ...room(address), functionName: "router" });
   const [adapter] = await publicClient.readContract({ address: router, abi: launchRouterAbi, functionName: "arenas", args: [BigInt(w.arenaId)] });
   const arena = { address: adapter, abi: clankerArenaAbi } as const;
   if ((await publicClient.readContract({ ...arena, functionName: "arenaName" })) !== "Clanker") return;
 
-  const memes = await publicClient.readContract({ ...room(), functionName: "getMemes", args: [id] });
+  const memes = await publicClient.readContract({ ...room(address), functionName: "getMemes", args: [id] });
   const m = memes.reduce((best, x) => (x.backed > best.backed ? x : best)); // same pick as WarRoom.settle
   const p = { name: m.name, symbol: m.symbol, uri: m.uri, pairedStock: w.stock, creator: m.creator };
   const hash = await publicClient.readContract({ ...arena, functionName: "initCodeHash", args: [p] });

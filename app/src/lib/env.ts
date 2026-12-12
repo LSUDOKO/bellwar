@@ -13,6 +13,11 @@ function addr(v: string | undefined): Address {
 
 export const addresses = {
   warRoom: addr(process.env.NEXT_PUBLIC_WAR_ROOM),
+  /** The first WarRoom on Base Sepolia: no new wars, but its wars stay listed, settleable and claimable. */
+  legacyWarRoom: addr(
+    process.env.NEXT_PUBLIC_LEGACY_WAR_ROOM ??
+      (chainName === "base-sepolia" ? "0x0913649F0Da44608d68C8c6B2120eeD32BD588A9" : undefined),
+  ),
   router: addr(process.env.NEXT_PUBLIC_LAUNCH_ROUTER),
   points: addr(process.env.NEXT_PUBLIC_SEASON_POINTS),
   usdc: addr(process.env.NEXT_PUBLIC_USDC),

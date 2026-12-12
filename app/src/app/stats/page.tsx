@@ -12,6 +12,7 @@ export default function Stats() {
 
   const contracts = [
     ["WarRoom", addresses.warRoom],
+    ["WarRoom v1 (earlier wars)", addresses.legacyWarRoom],
     ["LaunchRouter", addresses.router],
     ["SeasonPoints", addresses.points],
     ["USDC", addresses.usdc],
@@ -21,7 +22,7 @@ export default function Stats() {
     <div className="space-y-8">
       <div>
         <h1 className="heading text-[clamp(2.4rem,7vw,4.5rem)]">Onchain stats</h1>
-        <p className="mt-2 text-mute">Every number here is read live from the contracts on {chain.name}. Nothing is offchain.</p>
+        <p className="mt-2 text-mute">Every number here is read live from the contracts on {chain.name}, summed over both WarRooms. Nothing is offchain.</p>
       </div>
       <StatsStrip />
       <div className="grid gap-4 md:grid-cols-3">

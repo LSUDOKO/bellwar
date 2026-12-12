@@ -17,13 +17,13 @@ export function WarStatus({ war, now }: { war: War; now: number }) {
   );
 }
 
-export function WarCard({ id, war, memes, now }: { id: bigint; war: War; memes: Meme[]; now: number }) {
+export function WarCard({ warKey, war, memes, now }: { warKey: string; war: War; memes: Meme[]; now: number }) {
   const sym = stockSymbol(war.stock);
   const lead = memes.reduce((b, m, i) => (m.backed > memes[b].backed ? i : b), 0);
   const total = war.totalBacked;
   return (
     <Link
-      href={`/war/${id}`}
+      href={`/war/${warKey}`}
       className="card card-plain group relative block overflow-hidden transition-transform hover:-translate-y-1"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

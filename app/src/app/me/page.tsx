@@ -15,12 +15,11 @@ export default function Me() {
     address: addresses.points, abi: seasonPointsAbi, functionName: "players",
     args: address ? [address] : undefined, query: { enabled: !!address },
   });
-  const room = { address: addresses.warRoom, abi: warRoomAbi } as const;
   const { data } = useReadContracts({
     contracts: address
       ? wars.flatMap((w) => [
-          { ...room, functionName: "userTotal", args: [w.id, address] } as const,
-          { ...room, functionName: "claimable", args: [w.id, address] } as const,
+          { address: w.room, abi: warRoomAbi, functionName: "userTotal", args: [w.id, address] } as const,
+          { address: w.room, abi: warRoomAbi, functionName: "claimable", args: [w.id, address] } as const,
         ])
       : [],
     query: { enabled: !!address && wars.length > 0, refetchInterval: 10_000 },
@@ -57,8 +56,8 @@ export default function Me() {
               <tr><td colSpan={4} className="px-4 py-10 text-center text-mute">You haven&apos;t backed a meme yet. <Link className="underline" href="/">Find a war</Link></td></tr>
             )}
             {mine.map((w) => (
-              <tr key={w.id.toString()} className="border-b-2 border-ink/80">
-                <td className="px-4 py-3"><Link className="hover:underline" href={`/war/${w.id}`}><span className="font-mono text-mute">{stockSymbol(w.war.stock)}</span> {w.war.bell}</Link></td>
+              <tr key={w.key} className="border-b-2 border-ink/80">
+                <td className="px-4 py-3"><Link className="hover:underline" href={`/war/${w.key}`}><span className="font-mono text-mute">{stockSymbol(w.war.stock)}</span> {w.war.bell}</Link></td>
                 <td className="px-4 py-3 font-mono">{usd(w.total)}</td>
                 <td className="px-4 py-3">{w.war.settled ? (w.war.launched ? "Launched" : "Refunded") : "Open"}</td>
                 <td className="px-4 py-3 text-right font-mono">

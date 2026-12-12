@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { formatUnits, parseUnits } from "viem";
 import { useAccount, useReadContract, useReadContracts } from "wagmi";
 import { mockUsdcAbi, warRoomAbi } from "@/lib/abi";
@@ -12,10 +12,24 @@ import { useNow } from "@/hooks/useNow";
 import { WarStatus } from "@/components/WarCard";
 import { mascot } from "@/lib/stickers";
 
-const room = { address: addresses.warRoom, abi: warRoomAbi } as const;
+/** The WarRoom this war lives in (the live one, or the legacy one for "v1-" wars). */
+const RoomCtx = createContext<`0x${string}`>(addresses.warRoom);
+const useRoom = () => {
+  const address = useContext(RoomCtx);
+  return { address, abi: warRoomAbi } as const;
+};
 
-export function WarRoomView({ id }: { id: bigint }) {
-  const { war, memes, isLoading, error, refetch } = useWar(id);
+export function WarRoomView({ room: roomAddress, id }: { room: `0x${string}`; id: bigint }) {
+  return (
+    <RoomCtx.Provider value={roomAddress}>
+      <WarRoomBody id={id} />
+    </RoomCtx.Provider>
+  );
+}
+
+function WarRoomBody({ id }: { id: bigint }) {
+  const room = useRoom();
+  const { war, memes, isLoading, error, refetch } = useWar(room.address, id);
   const { address } = useAccount();
   const now = useNow();
   const [pick, setPick] = useState(0);
@@ -27,7 +41,7 @@ export function WarRoomView({ id }: { id: bigint }) {
           { ...room, functionName: "claimable", args: [id, address] },
           { ...room, functionName: "claimed", args: [id, address] },
           { address: addresses.usdc, abi: mockUsdcAbi, functionName: "balanceOf", args: [address] },
-          { address: addresses.usdc, abi: mockUsdcAbi, functionName: "allowance", args: [address, addresses.warRoom] },
+          { address: addresses.usdc, abi: mockUsdcAbi, functionName: "allowance", args: [address, room.address] },
         ]
       : [],
     query: { enabled: !!address, refetchInterval: 6_000 },
@@ -105,7 +119,7 @@ export function WarRoomView({ id }: { id: bigint }) {
           {war.settled && address && (
             <ClaimPanel id={id} coins={claimCoins} refund={claimRefund} claimed={!!claimed} coin={war.coin} onDone={refresh} />
           )}
-          <SharePanel id={id} bell={war.bell} />
+          <SharePanel bell={war.bell} sym={sym} memes={memes} total={total} />
         </aside>
       </div>
     </div>
@@ -152,13 +166,14 @@ function MemeTile(p: { m: Meme; sym: string; share: number; mine: bigint; select
   );
 }
 
-function approveIfNeeded(allowance: bigint, amount: bigint): Call[] {
+function approveIfNeeded(spender: `0x${string}`, allowance: bigint, amount: bigint): Call[] {
   return allowance >= amount
     ? []
-    : [{ to: addresses.usdc, abi: mockUsdcAbi, functionName: "approve", args: [addresses.warRoom, amount] }];
+    : [{ to: addresses.usdc, abi: mockUsdcAbi, functionName: "approve", args: [spender, amount] }];
 }
 
 function BackPanel(p: { id: bigint; meme?: Meme; memeIdx: number; balance?: bigint; allowance: bigint; onDone: () => void }) {
+  const room = useRoom();
   const [amount, setAmount] = useState("10");
   const tx = useBellwarTx({ onSuccess: p.onDone });
   const { isConnected } = useAccount();
@@ -197,8 +212,8 @@ function BackPanel(p: { id: bigint; meme?: Meme; memeIdx: number; balance?: bigi
         disabled={!isConnected || tx.isPending || tooLow || tooHigh}
         onClick={() =>
           tx.send([
-            ...approveIfNeeded(p.allowance, units),
-            { to: addresses.warRoom, abi: warRoomAbi, functionName: "back", args: [p.id, BigInt(p.memeIdx), units] },
+            ...approveIfNeeded(room.address, p.allowance, units),
+            { to: room.address, abi: warRoomAbi, functionName: "back", args: [p.id, BigInt(p.memeIdx), units] },
           ])
         }
       >
@@ -210,6 +225,7 @@ function BackPanel(p: { id: bigint; meme?: Meme; memeIdx: number; balance?: bigi
 }
 
 function SubmitPanel(p: { id: bigint; allowance: bigint; onDone: () => void }) {
+  const room = useRoom();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: "", symbol: "", uri: "" });
   const { data: stake } = useReadContract({ ...room, functionName: "submitStake" });
@@ -245,8 +261,8 @@ function SubmitPanel(p: { id: bigint; allowance: bigint; onDone: () => void }) {
           disabled={!valid || tx.isPending}
           onClick={() =>
             tx.send([
-              ...approveIfNeeded(p.allowance, s),
-              { to: addresses.warRoom, abi: warRoomAbi, functionName: "submitMeme", args: [p.id, f.name, f.symbol, f.uri] },
+              ...approveIfNeeded(room.address, p.allowance, s),
+              { to: room.address, abi: warRoomAbi, functionName: "submitMeme", args: [p.id, f.name, f.symbol, f.uri] },
             ])
           }
         >
@@ -260,6 +276,7 @@ function SubmitPanel(p: { id: bigint; allowance: bigint; onDone: () => void }) {
 }
 
 function SettlePanel({ id, onDone }: { id: bigint; onDone: () => void }) {
+  const room = useRoom();
   const tx = useBellwarTx({ onSuccess: onDone });
   const { isConnected } = useAccount();
   return (
@@ -267,7 +284,7 @@ function SettlePanel({ id, onDone }: { id: bigint; onDone: () => void }) {
       <h3 className="text-2xl">The bell has stopped</h3>
       <p className="mt-1 text-sm text-mute">Anyone can settle. The most-backed meme launches and you earn keeper points.</p>
       <button className="btn-bell mt-4 w-full" disabled={!isConnected || tx.isPending}
-        onClick={() => tx.send([{ to: addresses.warRoom, abi: warRoomAbi, functionName: "settle", args: [id] }])}>
+        onClick={() => tx.send([{ to: room.address, abi: warRoomAbi, functionName: "settle", args: [id] }])}>
         {tx.isPending ? "Settling…" : "Settle & launch winner"}
       </button>
       {tx.error && <p className="mt-2 text-xs text-bear">{tx.error}</p>}
@@ -276,6 +293,7 @@ function SettlePanel({ id, onDone }: { id: bigint; onDone: () => void }) {
 }
 
 function ClaimPanel(p: { id: bigint; coins: bigint; refund: bigint; claimed: boolean; coin: string; onDone: () => void }) {
+  const room = useRoom();
   const tx = useBellwarTx({ onSuccess: p.onDone });
   const nothing = p.coins === 0n && p.refund === 0n;
   return (
@@ -292,7 +310,7 @@ function ClaimPanel(p: { id: bigint; coins: bigint; refund: bigint; claimed: boo
             {p.refund > 0n && <div className="flex justify-between"><span className="text-mute">Refund</span><span>{usd(p.refund)}</span></div>}
           </div>
           <button className="btn-primary mt-4 w-full" disabled={tx.isPending}
-            onClick={() => tx.send([{ to: addresses.warRoom, abi: warRoomAbi, functionName: "claim", args: [p.id] }])}>
+            onClick={() => tx.send([{ to: room.address, abi: warRoomAbi, functionName: "claim", args: [p.id] }])}>
             {tx.isPending ? "Claiming…" : "Claim"}
           </button>
           {tx.error && <p className="mt-2 text-xs text-bear">{tx.error}</p>}
@@ -319,17 +337,82 @@ function Result({ war, memes }: { war: { launched: boolean; winner: number; coin
   );
 }
 
-function SharePanel({ id, bell }: { id: bigint; bell: string }) {
-  const url = typeof window !== "undefined" ? `${window.location.origin}/war/${id}` : "";
+function SharePanel({ bell, sym, memes, total }: { bell: string; sym: string; memes: readonly Meme[]; total: bigint }) {
+  const url = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "";
   const text = `Market bell: ${bell}\n\nThe memes are at war on @base. Pick a side:`;
   return (
-    <a
-      className="btn-ghost w-full"
-      target="_blank"
-      rel="noreferrer"
-      href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
-    >
-      Share this war on X
-    </a>
+    <div className="grid gap-2">
+      <a
+        className="btn-ghost w-full"
+        target="_blank"
+        rel="noreferrer"
+        href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
+      >
+        Share this war on X
+      </a>
+      <button className="btn-ghost w-full" onClick={() => downloadCard({ bell, sym, memes, total, url })}>
+        Download share card
+      </button>
+    </div>
   );
+}
+
+/** Draws a 1200x630 result card (the X/Farcaster image size) for this war and downloads it as a PNG. */
+function downloadCard(c: { bell: string; sym: string; memes: readonly Meme[]; total: bigint; url: string }) {
+  const cv = document.createElement("canvas");
+  cv.width = 1200;
+  cv.height = 630;
+  const g = cv.getContext("2d")!;
+  const css = getComputedStyle(document.body);
+  const display = css.getPropertyValue("--font-coiny") || "system-ui";
+  const body = css.fontFamily || "system-ui";
+  g.fillStyle = "#b959e9";
+  g.fillRect(0, 0, 1200, 630);
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 1200, 110);
+  g.fillStyle = "#6ce736";
+  g.font = `64px ${display}`;
+  g.fillText("BELLWAR", 48, 78);
+  g.fillStyle = "#fff";
+  g.font = `40px ${display}`;
+  g.textAlign = "right";
+  g.fillText(c.sym, 1152, 74);
+  g.textAlign = "left";
+  g.fillStyle = "#000";
+  g.font = `38px ${body}`;
+  const words = c.bell.split(" ");
+  let line = "";
+  let y = 180;
+  for (const w of words) {
+    if (g.measureText(line + w).width > 1100 && line) {
+      g.fillText(line, 48, y);
+      line = "";
+      y += 48;
+      if (y > 228) break;
+    }
+    line += w + " ";
+  }
+  if (y <= 228) g.fillText(line, 48, y);
+  const lead = c.memes.reduce((b, m, i) => (m.backed > c.memes[b].backed ? i : b), 0);
+  c.memes.forEach((m, i) => {
+    const top = 270 + i * 66;
+    const share = c.total > 0n ? Number((m.backed * 1000n) / c.total) / 10 : 0;
+    g.fillStyle = i === lead && c.total > 0n ? "#6ce736" : "#e2c6f8";
+    g.fillRect(48, top, 1104, 54);
+    g.strokeStyle = "#000";
+    g.lineWidth = 4;
+    g.strokeRect(48, top, 1104, 54);
+    g.fillStyle = "#000";
+    g.font = `30px ${body}`;
+    g.fillText(`$${m.symbol}  ${m.name}`.slice(0, 48), 68, top + 37);
+    g.textAlign = "right";
+    g.fillText(`${usd(m.backed)}  ${share.toFixed(1)}%`, 1132, top + 37);
+    g.textAlign = "left";
+  });
+  g.font = `26px ${body}`;
+  g.fillText(`Back a meme with USDC on Base: ${c.url}`.slice(0, 80), 48, 600);
+  const a = document.createElement("a");
+  a.download = `bellwar-${c.sym}.png`;
+  a.href = cv.toDataURL("image/png");
+  a.click();
 }

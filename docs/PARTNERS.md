@@ -170,8 +170,9 @@ calls Doppler's Bundler, which creates the coin and makes the first buy in one t
   configured with those modules, launches with Bellwar's test USDC (`--sepolia`). It is deployed there at
   [`0xc014…d00d`](https://sepolia.basescan.org/address/0xc014409132e701e2c364335e487120522b86d00d) with Doppler's
   testnet modules and the USDC template ([`deploy-feel-arena.ts`](../agent/scripts/deploy-feel-arena.ts)), and registered as **arena 1** on Bellwar's
-  [`LaunchRouter`](https://sepolia.basescan.org/address/0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b)
-  (`arenas(1)` returns the adapter, active). A war opened with `arenaId = 1` launches its winner on Doppler.
+  [`LaunchRouter`](https://sepolia.basescan.org/address/0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b) in
+  [`0x0e04…b285`](https://sepolia.basescan.org/tx/0x0e0431b5e84f39540eb9a6e2e58715f7d04ad9d50df6fca814ab00bd6348b285)
+  (`arenas(1)` returns the adapter, active). Its source is verified on Sourcify. A war opened with `arenaId = 1` launches its winner on Doppler.
 - Honest limit: a direct Doppler launch is not an *official* Feel.cash launch. It is not listed on feel.cash and
   Feel does not settle creator fees for it. Feel's own API only launches WETH pairs with no first buy, which cannot
   carry a war's pot.

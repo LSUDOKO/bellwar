@@ -1,18 +1,19 @@
 "use client";
-import { useReadContract } from "wagmi";
+import { useReadContracts } from "wagmi";
 import { warRoomAbi } from "@/lib/abi";
-import { addresses } from "@/lib/env";
 import { usd } from "@/lib/format";
+import { rooms } from "@/lib/wars";
 
+/** Totals across the live and legacy WarRooms. ponytail: a wallet that backed in both rooms counts twice. */
 export function useStats() {
-  const { data } = useReadContract({
-    address: addresses.warRoom,
-    abi: warRoomAbi,
-    functionName: "stats",
+  const { data } = useReadContracts({
+    contracts: rooms.map((r) => ({ address: r.address, abi: warRoomAbi, functionName: "stats" }) as const),
     query: { refetchInterval: 10_000 },
   });
-  const [wars, backed, launched, backers] = (data ?? []) as readonly bigint[];
-  return { wars, backed, launched, backers };
+  const parts = (data ?? []).map((d) => d.result as readonly bigint[] | undefined).filter((x) => !!x);
+  if (parts.length === 0) return { wars: undefined, backed: undefined, launched: undefined, backers: undefined };
+  const sum = (i: number) => parts.reduce((a, p) => a + p[i], 0n);
+  return { wars: sum(0), backed: sum(1), launched: sum(2), backers: sum(3) };
 }
 
 export function StatsStrip() {

@@ -22,6 +22,9 @@
   <img src="https://img.shields.io/badge/network-Base%20Sepolia-0052FF" alt="Base Sepolia">
   <img src="https://img.shields.io/badge/Builder%20Code-bc__oke9n14n-6ce736" alt="Builder Code">
   <img src="https://img.shields.io/badge/track-Meme%20%26%20Community-8137b9" alt="Meme and Community track">
+  <a href="https://github.com/LSUDOKO/bellwar/releases/latest"><img src="https://img.shields.io/github/v/release/LSUDOKO/bellwar?color=ffc83a" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/partner%20adapters-8-6ce736" alt="8 partner adapters">
 </p>
 
 ![Bellwar banner](docs/assets/banner.png)
@@ -239,9 +242,10 @@ let the war close, settle it, launch the winner and claim the coins.
 ### Check it yourself
 
 ```bash
-# Live totals: wars, USDC backed (6 decimals), coins launched, backers
-cast call 0x0913649F0Da44608d68C8c6B2120eeD32BD588A9 "stats()(uint256,uint256,uint256,uint256)" \
-  --rpc-url https://sepolia.base.org
+# Live totals per WarRoom: wars, USDC backed (6 decimals), coins launched, backers
+for room in 0xd6426dF00eB0Acd30251763eb55d4Cf20058Fa1C 0x0913649F0Da44608d68C8c6B2120eeD32BD588A9; do
+  cast call $room "stats()(uint256,uint256,uint256,uint256)" --rpc-url https://sepolia.base.org
+done
 ```
 
 Every transaction ends with this Builder Code suffix:
@@ -252,16 +256,25 @@ Every transaction ends with this Builder Code suffix:
 
 ## Contracts on Base Sepolia
 
-Deployed at block 69855422. Full list in [`deployments/base-sepolia.json`](deployments/base-sepolia.json).
+Deployed at block 69855422; WarRoom v2 added on 12 December 2026. Full list in
+[`deployments/base-sepolia.json`](deployments/base-sepolia.json). WarRoom v2 and DopplerArena are source-verified on
+[Sourcify](https://sourcify.dev/) and Blockscout.
 
 | Contract | Address |
 |---|---|
-| WarRoom | [`0x0913649F0Da44608d68C8c6B2120eeD32BD588A9`](https://sepolia.basescan.org/address/0x0913649F0Da44608d68C8c6B2120eeD32BD588A9) |
+| WarRoom v2 (new wars) | [`0xd6426dF00eB0Acd30251763eb55d4Cf20058Fa1C`](https://sepolia.basescan.org/address/0xd6426dF00eB0Acd30251763eb55d4Cf20058Fa1C) |
+| WarRoom v1 (wars #0 to #11) | [`0x0913649F0Da44608d68C8c6B2120eeD32BD588A9`](https://sepolia.basescan.org/address/0x0913649F0Da44608d68C8c6B2120eeD32BD588A9) |
+| DopplerArena, Feel.cash (arena 1) | [`0xc014409132e701e2c364335e487120522b86d00d`](https://sepolia.basescan.org/address/0xc014409132e701e2c364335e487120522b86d00d) |
 | LaunchRouter | [`0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b`](https://sepolia.basescan.org/address/0x4fE01db4e5E41d9fE499323a77BA7bf2cCb8044b) |
 | SeasonPoints | [`0x9F320089d04F81e36434A2a8DB8679331367AEE0`](https://sepolia.basescan.org/address/0x9F320089d04F81e36434A2a8DB8679331367AEE0) |
 | MockArena (arena 0) | [`0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D`](https://sepolia.basescan.org/address/0x677671c2b5C25AcF0A088D0003F8A809D29F5F2D) |
 | Test USDC | [`0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48`](https://sepolia.basescan.org/address/0x8800b191b65E2d40C4b5521F3d1C74B2301a4A48) |
 | Bellringer agent | [`0x94aAcAc65c0fE1224A79a870f9d591e2B6Bcaae4`](https://sepolia.basescan.org/address/0x94aAcAc65c0fE1224A79a870f9d591e2B6Bcaae4) |
+
+WarRoom v2 adds a gas floor per launchpad (`setArenaLaunchGas`; Hydropump, BaseStonk and Bankr launches need 8M
+to 12M gas) and hands USDC a launchpad could not spend back to the winning backers (`usdcReturned`). It reuses the
+same USDC, LaunchRouter and SeasonPoints, so balances, points and arenas carry over. v1 stays live: the app lists its
+wars as `v1-<id>`, the agent still settles them, and backers claim from it as before. The app's totals add both rooms.
 
 Test stock tokens (12, each seeded with the real stock's Chainlink price):
 
@@ -328,9 +341,11 @@ cd agent && npx tsx scripts/e2e-war.ts   # a full war on Base Sepolia (needs the
 
 ## Roadmap
 
-See [docs/PLAN.md](docs/PLAN.md) and the [issues](https://github.com/LSUDOKO/bellwar/issues). Next: mainnet
-launch on Clanker, Arena adapters for the other partners ([docs/PARTNERS.md](docs/PARTNERS.md)), an x402 Bellwar Signals endpoint, and automatic posting of each war to
-X and Farcaster.
+See [docs/PLAN.md](docs/PLAN.md), the [changelog](CHANGELOG.md) and the
+[issues](https://github.com/LSUDOKO/bellwar/issues). Done: the WarRoom, the Bellringer agent, Clanker plus seven
+partner adapters ([docs/PARTNERS.md](docs/PARTNERS.md)), Feel.cash live as arena 1, and share cards for every war.
+Next: mainnet deployment (keys and a multisig), corporate-action bells, an x402 Bellwar Signals endpoint, and the
+agent posting each war to X and Farcaster.
 
 ## Security
 

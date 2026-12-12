@@ -20,3 +20,4 @@ contracts/broadcast/**/dry-run/
 /art/
 contracts/out-*/
 contracts/cache-*/
+release/
