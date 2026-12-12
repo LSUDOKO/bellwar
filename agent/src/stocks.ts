@@ -19,11 +19,25 @@ async function get<T>(path: string): Promise<T> {
   return r.json() as Promise<T>;
 }
 
+/** Every page of a list endpoint. The API returns 100 rows per page and a next_page_token. */
+async function getAll<T>(path: string, key: string): Promise<T[]> {
+  const out: T[] = [];
+  let token = "";
+  do {
+    const page = await get<Record<string, unknown> & { next_page_token?: string }>(
+      `${path}?page_size=500${token ? `&page_token=${encodeURIComponent(token)}` : ""}`,
+    );
+    out.push(...((page[key] as T[]) ?? []));
+    token = page.next_page_token ?? "";
+  } while (token);
+  return out;
+}
+
 /** All Coinbase tokenized stocks on Base with their Chainlink NAV feed. */
 export async function listStocks(): Promise<Stock[]> {
-  const [{ tokens }, { nav_feeds }] = await Promise.all([
-    get<{ tokens: { contract_address: Address; symbol: string; name: string }[] }>(""),
-    get<{ nav_feeds: { contract_address: Address; nav_feed_address: Address }[] }>("/nav-feeds"),
+  const [tokens, nav_feeds] = await Promise.all([
+    getAll<{ contract_address: Address; symbol: string; name: string }>("", "tokens"),
+    getAll<{ contract_address: Address; nav_feed_address: Address }>("/nav-feeds", "nav_feeds"),
   ]);
   const feeds = new Map(nav_feeds.map((f) => [f.contract_address.toLowerCase(), f.nav_feed_address]));
   return tokens.map((t) => ({

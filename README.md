@@ -10,6 +10,8 @@
 <p align="center">
   <a href="https://bellwar.adoranto737.workers.dev"><b>Live app</b></a> ·
   <a href="#onchain-proof">Onchain proof</a> ·
+  <a href="#launchpad-partners-meme-and-community-economies-track">Partners</a> ·
+  <a href="#tokenized-stocks-in-bellwar">Stocks</a> ·
   <a href="#contracts-on-base-sepolia">Contracts</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="docs/LAUNCH.md">Build in public</a>
@@ -108,7 +110,47 @@ flowchart LR
 - **Base Account** connector with batched calls: approve and back in one confirmation, gas paid by a CDP
   paymaster.
 - **Coinbase Tokenized Stocks**: the agent reads the public Tokenized Stocks API and each stock's Chainlink NAV
-  feed on Base mainnet.
+  feed on Base mainnet. See [Tokenized stocks in Bellwar](#tokenized-stocks-in-bellwar).
+
+## Tokenized stocks in Bellwar
+
+Every war is about one real Coinbase tokenized stock on Base. The Bellringer reads the
+[Tokenized Stocks API](https://api.coinbase.com/v1/tokenized-stocks) (all pages, 498 stocks when this was
+written) and each stock's Chainlink NAV feed, and rings the bell on a big move. The winning meme coin then
+launches **paired with that stock**.
+
+| Stock | Company | Base mainnet token | Chainlink NAV feed | Base Sepolia test token |
+|---|---|---|---|---|
+| NVDAc | NVIDIA | [`0xb200…108C`](https://basescan.org/token/0xb20000000000000000000078ee7ce2fE4908108C) | [`0x0468…8513`](https://basescan.org/address/0x04689a41629776563E6822F76f2e57D148d28513) | [`0xb492…B307`](https://sepolia.basescan.org/address/0xb492f39D3Ced8Ff30Dbf30bA2363eaE23178B307) |
+| TSLAc | Tesla | [`0xb200…cD0`](https://basescan.org/token/0xb2000000000000000000001e800a7f5189430cD0) | [`0xFaf8…DCb4`](https://basescan.org/address/0xFaf869185383a24F8cb00e27BdA6b63B9905DCb4) | [`0x3aDd…Ec69`](https://sepolia.basescan.org/address/0x3aDdA34b83695540a7b71856A6B8029c81a1Ec69) |
+| AAPLc | Apple | [`0xb200…d1fb`](https://basescan.org/token/0xb200000000000000000000C2e324d24d7eEcd1fb) | [`0x787f…F988`](https://basescan.org/address/0x787f13dEa48Db0897CbCDD985de77809D837F988) | [`0xE7d7…Eff3`](https://sepolia.basescan.org/address/0xE7d7c3A2271e0F1001872C2060293d00Be15eFf3) |
+| COINc | Coinbase | [`0xb200…ecfb`](https://basescan.org/token/0xb200000000000000000000c85a31389D71F3ecfb) | none published | [`0x68AB…6B46`](https://sepolia.basescan.org/address/0x68ABb29989D7AeDDa2A558A67aB0166B46626B46) |
+| ANTc | Anthropic | [`0xb200…Ba28`](https://basescan.org/token/0xb20000000000000000000016e38FD364d271Ba28) | [`0xeEDc…60dA`](https://basescan.org/address/0xeEDc7412E991a3F2BD693eb2aC7fB0F27d4660dA) | [`0x00a7…ebF0`](https://sepolia.basescan.org/address/0x00a7cE13A16ec97A9427C6dc3f3324B3d431ebF0) |
+
+On Base mainnet, ANTc, NVDAc, AAPLc and TSLAc launch **stock-paired** through Aerodrome pools, and COINc pairs
+with USDC. The agent also watches the nine other stocks that have a NAV feed (AMZNc, CRCLc, GOOGLc, INTCc, METAc,
+MSFTc, MSTRc, SNDKc, SPCXc). Full table with every pool and feed: [docs/PARTNERS.md](docs/PARTNERS.md#coinbase-tokenized-stocks).
+
+## Launchpad partners (Meme and Community Economies track)
+
+Every launchpad plugs in behind one interface, [`IArena`](contracts/src/interfaces/IArena.sol): when a war
+settles, `WarRoom` hands the winners' USDC to the Arena chosen by
+[`LaunchRouter`](contracts/src/LaunchRouter.sol), the Arena launches the coin, and the coins come back to the
+backers. A new launchpad is one adapter plus `LaunchRouter.addArena`.
+
+| Launchpad | What the partner offers | How Bellwar uses it | Status |
+|---|---|---|---|
+| [Clanker](https://www.clanker.world/) | $2,000, launch help, amplification | [`ClankerArena.sol`](contracts/src/arenas/ClankerArena.sol) launches the winner on Clanker v5, paired with the stock, first buy in the same transaction; the meme creator earns the fees. Fork-tested on Base mainnet. | **Built** |
+| [o1 Exchange](https://launch.o1.exchange/) | $10,000, KOL reach, o1 Alpha feature | o1 Arena adapter ([#17](https://github.com/LSUDOKO/bellwar/issues/17)) | Planned |
+| [Stonks Exchange](https://www.thestonks.exchange/) | $25,000, narrative incubation, trader groups | FOMO Arena: airdrop to the war's top backers ([#20](https://github.com/LSUDOKO/bellwar/issues/20)) | Planned |
+| [Feel.cash](https://feel.cash/launchpad?chain=base) | $10,000, launch support, concept and lore | Feel.cash adapter; the war's memes become the coin's lore ([#23](https://github.com/LSUDOKO/bellwar/issues/23)) | Planned |
+| [Sento](https://sento.fun/) | $3,000, KOL access, 20% creator fee share | Sento partner API adapter ([#18](https://github.com/LSUDOKO/bellwar/issues/18)) | Planned |
+| [Bankr](https://bankr.bot/) | $1,000, mentorship, launch support | Open and back wars from Bankr, launch through it ([#25](https://github.com/LSUDOKO/bellwar/issues/25)) | Planned |
+| [Hydropump by Hydrex](https://www.hydrex.fi/hydropump) | 75% creator share of trading fees | Hydropump adapter, creator share to the meme creator ([#24](https://github.com/LSUDOKO/bellwar/issues/24)) | Planned |
+| [BaseStonk](https://basestonk.io/) | No listing fee, creator fee sharing, agent API | Dividend Arena: the coin pays holders in the stock ([#19](https://github.com/LSUDOKO/bellwar/issues/19)) | Planned |
+
+The testnet uses `MockArena`, because Clanker and the tokenized stocks exist only on Base mainnet. Details,
+routes and how the Clanker launch is tested: [docs/PARTNERS.md](docs/PARTNERS.md).
 
 ## Judging criteria and how Bellwar meets them
 
@@ -266,7 +308,7 @@ cd agent && npx tsx scripts/e2e-war.ts   # a full war on Base Sepolia (needs the
 ## Roadmap
 
 See [docs/PLAN.md](docs/PLAN.md) and the [issues](https://github.com/LSUDOKO/bellwar/issues). Next: mainnet
-launch on Clanker, more Arena adapters, an x402 Bellwar Signals endpoint, and automatic posting of each war to
+launch on Clanker, Arena adapters for the other partners ([docs/PARTNERS.md](docs/PARTNERS.md)), an x402 Bellwar Signals endpoint, and automatic posting of each war to
 X and Farcaster.
 
 ## Security
